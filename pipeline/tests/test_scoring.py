@@ -110,6 +110,70 @@ class ScoringEngineTests(unittest.TestCase):
         self.assertEqual(mn["facilityCount"], 3)
         self.assertEqual(mn["criticalCount"], 1)
 
+    def test_active_children_citation_is_ruled_out_as_non_ghost_fraud(self):
+        """A real operating daycare with classroom supervision & immunization citations is NOT Minnesota-style ghost fraud."""
+        fixtures = [
+            {
+                "id": "TEST-OPERATING-KIDS",
+                "name": "Real Operating Kids Center",
+                "licenseNumber": "3001",
+                "licenseStatus": "Active",
+                "address": "410 Main Street",
+                "city": "Wilmington",
+                "state": "DE",
+                "zipCode": "19801",
+                "lat": 39.74,
+                "lng": -75.55,
+                "phone": "(302) 555-0144",
+                "website": "",
+                "capacity": 80,
+                "acceptsSubsidy": True,
+                "estimatedAnnualFunding": 0.0,
+                "fundingPrograms": ["DE Purchase of Care (CCDF)", "USDA CACFP"],
+                "inspectionCount": 4,
+                "violationCount": 5,
+                "severeViolationCount": 2,
+                "violationTexts": [
+                    "Ratios, Group Size, and Supervision: Upon arrival, a staff person was observed exiting the classroom of eight children to answer the door. Retrain Staff #5.",
+                    "Child Files: Two children need an updated health appraisal and immunizations.",
+                    "Parents Right to Know: Ensure log is signed by each newly enrolled family.",
+                ],
+            },
+            {
+                "id": "TEST-GHOST-NO-KIDS",
+                "name": "Suspected Empty Suite Daycare",
+                "licenseNumber": "3002",
+                "licenseStatus": "Active",
+                "address": "900 Industrial Pkwy Suite 210",
+                "city": "Minneapolis",
+                "state": "MN",
+                "zipCode": "55404",
+                "lat": 44.96,
+                "lng": -93.26,
+                "phone": "",
+                "website": "",
+                "capacity": 120,
+                "acceptsSubsidy": True,
+                "estimatedAnnualFunding": 420000.0,
+                "fundingPrograms": ["MN CCAP", "USDA CACFP"],
+                "inspectionCount": 0,
+                "violationCount": 1,
+                "severeViolationCount": 1,
+                "violationTexts": [
+                    "Unannounced visit: Site locked, no children present and unable to gain entry.",
+                ],
+            },
+        ]
+        scored = {item["id"]: item for item in score_facilities(fixtures)}
+        operating = scored["TEST-OPERATING-KIDS"]
+        ghost = scored["TEST-GHOST-NO-KIDS"]
+
+        self.assertTrue(operating["childrenObservedInInspection"])
+        self.assertEqual(operating["riskTier"], "low")
+        self.assertFalse(ghost["childrenObservedInInspection"])
+        self.assertIn(ghost["riskTier"], ("high", "critical"))
+        self.assertGreater(ghost["compositeScore"], operating["compositeScore"] + 30)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -67,6 +67,9 @@ export interface Facility {
   severeViolationCount?: number;
   highRiskViolationHits: string[];
   violationSummary?: string[];
+  childrenObservedInInspection?: boolean;
+  childrenObservedEvidence?: string[];
+  isPublicInstitution?: boolean;
   coLocatedCount: number;
   sharedPhoneCount: number;
   linkedEntityIds: string[];

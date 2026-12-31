@@ -218,12 +218,22 @@ def ingest_delaware(limit: int = 75) -> list[dict[str, Any]]:
         print(f"  [DE] Warning fetching compliance reviews: {exc}")
 
     prov_url = "https://data.delaware.gov/resource/iuzd-3dbt.json?" + urllib.parse.urlencode({
-        "$limit": limit * 3,
+        "$limit": limit * 4,
         "$where": "geocoded_location IS NOT NULL AND resource_type='Licensed Child Care Center'",
     })
     rows = fetch_json(prov_url)
-    # Prioritize centers with the highest logged citations + capacity
-    rows.sort(key=lambda r: (len(viols_by_lic.get(str(r.get("resource_id") or "").strip(), [])), safe_int(r.get("capacity"))), reverse=True)
+
+    def de_ghost_priority(r: dict[str, Any]) -> tuple[int, int, int]:
+        lic_id = str(r.get("resource_id") or "").strip()
+        fin_s = str(r.get("financial_arrangements") or "")
+        has_sub = 1 if ("Purchase of Care" in fin_s or "Food Program" in fin_s or "CACFP" in fin_s) else 0
+        v_list = viols_by_lic.get(lic_id, [])
+        joined = " ".join(str(v.get("facility_visit_regulation_short_description") or "").lower() for v in v_list)
+        has_ghost_kw = 1 if any(k in joined for k in ("no children", "not operating", "no records", "revok", "suspend", "fraud", "denied")) else 0
+        zero_visits_sub = 1 if (has_sub and len(v_list) == 0) else 0
+        return (has_ghost_kw, zero_visits_sub, safe_int(r.get("capacity")) if has_sub else 0)
+
+    rows.sort(key=de_ghost_priority, reverse=True)
 
     out: list[dict[str, Any]] = []
     for r in rows[:limit]:
@@ -678,12 +688,35 @@ def ingest_texas(limit: int = 65) -> list[dict[str, Any]]:
     except Exception as exc:
         print(f"  [TX] Warning fetching CACFP enrollment: {exc}")
 
-    url = "https://data.texas.gov/resource/bc5r-88dy.json?" + urllib.parse.urlencode({
-        "$limit": limit * 2,
+    # Fetch both (1) enforcement/adverse/conditional leads and (2) zero-inspection / temporarily-closed / high-capacity subsidy centers
+    url_a = "https://data.texas.gov/resource/bc5r-88dy.json?" + urllib.parse.urlencode({
+        "$limit": limit,
+        "$where": "operation_type='Licensed Center' AND accepts_child_care_subsidies='Y' AND (adverse_action='YES' OR conditions_on_permit='YES' OR temporarily_closed='YES' OR total_inspections=0)",
+        "$order": "total_capacity DESC",
+    })
+    url_b = "https://data.texas.gov/resource/bc5r-88dy.json?" + urllib.parse.urlencode({
+        "$limit": limit,
         "$where": "operation_type='Licensed Center' AND accepts_child_care_subsidies='Y'",
         "$order": "deficiency_high DESC, total_capacity DESC",
     })
-    rows = fetch_json(url)
+    seen_tx: set[str] = set()
+    rows: list[dict[str, Any]] = []
+    for u in (url_a, url_b):
+        for r in fetch_json(u):
+            oid = str(r.get("operation_id") or "")
+            if oid and oid not in seen_tx:
+                seen_tx.add(oid)
+                rows.append(r)
+    # Prioritize temporarily closed, zero inspections, adverse actions, or highest verified TWC payouts without websites
+    rows.sort(
+        key=lambda r: (
+            1 if str(r.get("temporarily_closed") or "").upper() == "YES" else 0,
+            1 if safe_int(r.get("total_inspections")) == 0 else 0,
+            1 if str(r.get("adverse_action") or "").upper() == "YES" or str(r.get("conditions_on_permit") or "").upper() == "YES" else 0,
+            tx_paid.get(str(r.get("operation_number") or r.get("operation_id") or "").strip(), 0.0),
+        ),
+        reverse=True,
+    )
     candidates = rows[:limit]
     geocoded: dict[str, tuple[float, float]] = {}
     need_geo: list[tuple[str, str, str, str, str]] = []

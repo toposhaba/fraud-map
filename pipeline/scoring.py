@@ -31,22 +31,53 @@ STREET_SUFFIXES = {
     "SOUTH": "S", "EAST": "E", "WEST": "W",
 }
 
-HIGH_RISK_VIOLATION_KEYWORDS = [
-    ("attendance", "Attendance / sign-in documentation deficiency"),
-    ("no records", "Missing child or enrollment records"),
-    ("missing", "Missing required child/staff documentation"),
-    ("background", "Background check / clearance deficiency"),
-    ("ratio", "Staff-to-child ratio / supervision violation"),
-    ("supervision", "Supervision or safety oversight citation"),
-    ("conditional", "Conditional or probationary license action"),
-    ("revok", "License revocation / suspension action"),
-    ("sanction", "Formal negative regulatory sanction"),
-    ("adverse", "Adverse regulatory enforcement action"),
-    ("corrective", "Formal corrective action plan"),
-    ("maltreatment", "Maltreatment / abuse / neglect finding"),
-    ("injury", "Reported facility injury incident"),
+# True Minnesota-style phantom / ghost-daycare & billing-fraud indicators
+GHOST_FRAUD_VIOLATION_KEYWORDS = [
+    ("no children", "Inspector reported no children present"),
+    ("0 children", "Zero children observed at visit"),
+    ("zero children", "Zero children observed at visit"),
     ("not operating", "Site reported not operating / no children present"),
+    ("nobody present", "Nobody present during inspection"),
+    ("no one answered", "Locked / no one answered during visit"),
+    ("unable to gain entry", "Inspector unable to gain entry"),
+    ("refused entry", "Refused inspector entry"),
+    ("denied access", "Denied inspector access"),
+    ("vacant", "Facility appeared vacant / empty"),
+    ("falsif", "Potential falsified records / attendance"),
+    ("fraud", "Fraud or billing irregularity noted"),
+    ("overbill", "Overbilling / subsidy billing anomaly"),
+    ("no attendance", "Missing child attendance sign-in logs"),
+    ("missing attendance", "Missing child attendance sign-in logs"),
+    ("no records", "Missing child or enrollment records"),
+    ("revok", "License revocation / suspension action"),
+    ("suspend", "License suspension action"),
+    ("adverse", "Adverse regulatory enforcement action"),
+    ("sanction", "Formal negative regulatory sanction"),
+    ("conditional", "Conditional or probationary license action"),
 ]
+
+# Patterns proving state inspectors directly observed live children & operating classrooms
+# (Licensing/safety quality issues — NOT Minnesota-style empty/ghost-daycare fraud)
+ACTIVE_CHILDREN_EVIDENCE_PATTERNS = [
+    re.compile(r"\bclassroom of \w+ children\b", re.I),
+    re.compile(r"\b(children|child|toddlers|infants)\s+(were|was)\s+observed\b", re.I),
+    re.compile(r"\bobserved\s+(a\s+)?(child|children|toddlers|infants)\b", re.I),
+    re.compile(r"\bchild\s+(exit|exited|left|alone|sleeping|playing|eating|in the classroom)\b", re.I),
+    re.compile(r"\bchild\s*#\s*\d+", re.I),
+    re.compile(r"\bstaff\s*#\s*\d+", re.I),
+    re.compile(r"\b(children'?s\s+files|child\s+files)\b", re.I),
+    re.compile(r"\b(health appraisal|immunizations?|blood lead|diaper|crib|safe sleep|nap time)\b", re.I),
+    re.compile(r"\b(parent'?s\s+right\s+to\s+know|newly\s+enrolled\s+family|touring\s+the\s+center)\b", re.I),
+    re.compile(r"\b(ratios,\s*group\s*size|over\s+capacity|exceeded\s+capacity|exceeded\s+group\s+size)\b", re.I),
+    re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(children|toddlers|infants|preschoolers)\b", re.I),
+    re.compile(r"\b(handwashing\s+sink|hand\s+sink|food\s+service\s+sanitation|mice\s+droppings|mouse\s+droppings)\b", re.I),
+]
+
+PUBLIC_INSTITUTION_PATTERN = re.compile(
+    r"\b(YMCA|YWCA|BOYS\s*(&|AND)\s*GIRLS\s*CLUB|SCHOOL\s+DISTRICT|PUBLIC\s+SCHOOLS?|ELEMENTARY\s+SCHOOL|"
+    r"MIDDLE\s+SCHOOL|HIGH\s+SCHOOL|UNIVERSITY|COMMUNITY\s+COLLEGE|MEDICAL\s+CENTER|HOSPITAL)\b",
+    re.I,
+)
 
 
 def normalize_address(street: str, city: str = "", state: str = "", zip_code: str = "") -> str:
@@ -71,10 +102,30 @@ def normalize_phone(phone: str | None) -> str:
 def extract_high_risk_hits(texts: list[str]) -> list[str]:
     joined = " ".join(t.lower() for t in texts if t)
     hits: list[str] = []
-    for kw, label in HIGH_RISK_VIOLATION_KEYWORDS:
+    for kw, label in GHOST_FRAUD_VIOLATION_KEYWORDS:
         if kw in joined and label not in hits:
             hits.append(label)
     return hits
+
+
+def detect_children_observed(texts: list[str]) -> list[str]:
+    """Return matched snippets proving inspectors observed live children / active classroom operations."""
+    joined = " ".join(t for t in texts if t)
+    if not joined:
+        return []
+    matches: list[str] = []
+    for pat in ACTIVE_CHILDREN_EVIDENCE_PATTERNS:
+        m = pat.search(joined)
+        if m:
+            snippet = m.group(0).strip()
+            if snippet.lower() not in {x.lower() for x in matches}:
+                matches.append(snippet)
+    return matches[:4]
+
+
+def is_public_institution(name: str, legal_name: str = "") -> bool:
+    combined = f"{name or ''} {legal_name or ''}"
+    return bool(PUBLIC_INSTITUTION_PATTERN.search(combined))
 
 
 def months_since(date_str: str | None) -> float | None:
@@ -190,6 +241,13 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         inspections = fac.get("inspectionCount")
         violation_texts = list(fac.get("violationTexts") or [])
         high_risk_hits = extract_high_risk_hits(violation_texts)
+        children_evidence = detect_children_observed(violation_texts)
+        ai_assess = fac.get("aiAssessment") or {}
+        ai_escalated_mismatch = bool(
+            ai_assess.get("suggestedStatus") == "escalated"
+            and ai_assess.get("buildingLooksLikeDaycare") == "no"
+        )
+        children_observed = bool(children_evidence and not high_risk_hits and not ai_escalated_mismatch)
 
         # --- Pillar 1: Funding & Subsidy Intensity (0..100) ---
         p1 = 0.0
@@ -224,37 +282,43 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             signals.append({"pillar": "funding", "severity": "medium", "label": f"Large subsidy-eligible capacity ({capacity} slots; ~${est_subsidy_exposure:,.0f}/yr max exposure)"})
         p1 = min(100.0, p1)
 
-        # --- Pillar 2: Licensing, Inspections & Violations (0..100) ---
+        # --- Pillar 2: Ghost-Site Inspection Gaps & Fraud-Relevant Enforcement (0..100) ---
+        # Routine classroom/supervision/immunization citations prove live children are present (quality issue, NOT ghost fraud).
         p2 = 0.0
         status_lower = (fac.get("licenseStatus") or "").lower()
         if any(tok in status_lower for tok in ("conditional", "probation", "suspend", "revok", "adverse", "sanction", "closed")):
-            p2 += 45.0
-            signals.append({"pillar": "compliance", "severity": "critical", "label": f"Elevated license status: {fac.get('licenseStatus')}"})
-        if severe_violations >= 3:
-            p2 += 35.0
-            signals.append({"pillar": "compliance", "severity": "critical", "label": f"{severe_violations} high-severity deficiencies recorded"})
-        elif severe_violations >= 1:
-            p2 += 20.0
-            signals.append({"pillar": "compliance", "severity": "high", "label": f"{severe_violations} high-severity deficiency recorded"})
-        if violations >= 10:
-            p2 += 30.0
-            signals.append({"pillar": "compliance", "severity": "critical", "label": f"High violation volume ({violations} citations)"})
-        elif violations >= 4:
-            p2 += 18.0
-            signals.append({"pillar": "compliance", "severity": "medium", "label": f"Repeated compliance citations ({violations})"})
-        elif violations >= 1:
-            p2 += 8.0
+            p2 += 50.0
+            signals.append({"pillar": "compliance", "severity": "critical", "label": f"Elevated enforcement status: {fac.get('licenseStatus')}"})
+
         if high_risk_hits:
-            p2 += min(25.0, len(high_risk_hits) * 10.0)
-            signals.append({"pillar": "compliance", "severity": "high", "label": f"High-risk citation keywords: {', '.join(high_risk_hits[:3])}"})
+            p2 += min(45.0, 20.0 + len(high_risk_hits) * 12.0)
+            signals.append({"pillar": "compliance", "severity": "critical", "label": f"Ghost/billing/enforcement indicators: {', '.join(high_risk_hits[:3])}"})
+
+        if children_observed:
+            # Inspectors directly observed children in classrooms — do NOT treat safety/paperwork citations as ghost-daycare fraud
+            signals.append({
+                "pillar": "compliance",
+                "severity": "info",
+                "label": f"Operating center corroborated: state inspector observed live children/staff ({', '.join(children_evidence[:2])}) — unlikely ghost daycare",
+            })
+        else:
+            if severe_violations >= 5:
+                p2 += 20.0
+                signals.append({"pillar": "compliance", "severity": "medium", "label": f"{severe_violations} high-severity deficiencies recorded (verify if attendance/records related)"})
+            elif severe_violations >= 1:
+                p2 += 10.0
+            if violations >= 15:
+                p2 += 15.0
+            elif violations >= 5:
+                p2 += 8.0
 
         gap_months = months_since(fac.get("lastInspectionDate"))
         cadence = int(state_cfg.get("inspectionCadenceMonths", 12))
         if inspections is not None and int(inspections) == 0 and accepts_subsidy:
+            p2 += 55.0
+            signals.append({"pillar": "compliance", "severity": "critical", "label": "Zero recorded state inspections on subsidy-eligible facility (ghost-site risk)"})
+        elif gap_months is not None and gap_months > cadence * 1.5 and not children_observed:
             p2 += 35.0
-            signals.append({"pillar": "compliance", "severity": "high", "label": "Zero recorded state inspections on subsidy-eligible facility"})
-        elif gap_months is not None and gap_months > cadence * 1.5:
-            p2 += 25.0
             signals.append({"pillar": "compliance", "severity": "high", "label": f"Inspection gap: {int(gap_months)} months since last recorded visit"})
         p2 = min(100.0, p2)
 
@@ -270,10 +334,10 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         linked_ids = list(dict.fromkeys(b_peers + p_peers))[:12]
 
         if len(b_peers) >= 2:
-            p3 += 60.0
+            p3 += 65.0
             signals.append({"pillar": "clustering", "severity": "critical", "label": f"{co_located_count} licensed facilities registered at same street address"})
         elif len(b_peers) == 1:
-            p3 += 35.0
+            p3 += 40.0
             signals.append({"pillar": "clustering", "severity": "high", "label": "2 licensed facilities registered at same street address"})
 
         if len(p_peers) >= 2:
@@ -312,6 +376,9 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if len(b_peers) >= 1 and capacity >= 40:
             p4 += 25.0
             signals.append({"pillar": "physical", "severity": "high", "label": "Combined capacity at shared building requires physical space audit"})
+        if ai_escalated_mismatch:
+            p4 += 45.0
+            signals.append({"pillar": "physical", "severity": "critical", "label": "AI Satellite/Street View mismatch: building does not appear to be an operating daycare"})
         p4 = min(100.0, p4)
 
         # --- Pillar 5: Digital & Operational Footprint (0..100) ---
@@ -330,23 +397,41 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             p5 += 20.0
         p5 = min(100.0, p5)
 
-        # --- Pillar 6: Cross-Checks & Compounding Risk (0..100) ---
+        # --- Pillar 6: Cross-Checks & Compounding Ghost-Daycare Risk (0..100) ---
         p6 = 0.0
-        if accepts_subsidy and (severe_violations >= 1 or violations >= 4):
-            p6 += 50.0
-            signals.append({"pillar": "crosscheck", "severity": "critical", "label": "Compounding risk: public subsidy participation combined with compliance citations"})
-        if est_funding >= 250000 and (len(b_peers) >= 1 or not has_website):
-            p6 += 40.0
-            signals.append({"pillar": "crosscheck", "severity": "high", "label": f"High verified grant (${est_funding:,.0f}/yr) with missing website or shared address"})
+        if accepts_subsidy and high_risk_hits:
+            p6 += 55.0
+            signals.append({"pillar": "crosscheck", "severity": "critical", "label": "Compounding risk: public subsidy participation combined with ghost/billing/enforcement indicators"})
+        if accepts_subsidy and inspections is not None and int(inspections) == 0:
+            p6 += 35.0
+            signals.append({"pillar": "crosscheck", "severity": "high", "label": "Compounding risk: public subsidy eligibility with zero recorded state inspections"})
+        if est_funding >= 250000 and (len(b_peers) >= 1 or not has_website or ai_escalated_mismatch):
+            p6 += 45.0
+            signals.append({"pillar": "crosscheck", "severity": "high", "label": f"High verified grant (${est_funding:,.0f}/yr) with missing website, visual mismatch, or shared address"})
         if accepts_subsidy and len(b_peers) >= 1:
-            p6 += 40.0
+            p6 += 45.0
             signals.append({"pillar": "crosscheck", "severity": "high", "label": "Compounding risk: subsidy-eligible facility co-located at multi-facility address"})
         if accepts_subsidy and not has_phone:
             p6 += 25.0
         if fac.get("temporarilyClosed") and accepts_subsidy:
-            p6 += 45.0
+            p6 += 55.0
             signals.append({"pillar": "crosscheck", "severity": "critical", "label": "Temporarily closed flag on subsidy-eligible center"})
+        if ai_escalated_mismatch and accepts_subsidy:
+            p6 += 30.0
         p6 = min(100.0, p6)
+
+        public_inst = bool(
+            is_public_institution(fac.get("name", ""), fac.get("legalName", ""))
+            and not high_risk_hits
+            and len(b_peers) == 0
+            and not ai_escalated_mismatch
+        )
+        if public_inst:
+            signals.append({
+                "pillar": "crosscheck",
+                "severity": "info",
+                "label": "Recognized civic/public institution (YMCA/Boys & Girls Club/School/Hospital) — low ghost-daycare probability",
+            })
 
         pillar_scores = {
             "funding": round(p1, 1),
@@ -357,17 +442,26 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "crosscheck": round(p6, 1),
         }
 
-        composite = round(
+        raw_composite = (
             pillar_scores["funding"] * DEFAULT_WEIGHTS["funding"]
             + pillar_scores["compliance"] * DEFAULT_WEIGHTS["compliance"]
             + pillar_scores["clustering"] * DEFAULT_WEIGHTS["clustering"]
             + pillar_scores["physical"] * DEFAULT_WEIGHTS["physical"]
             + pillar_scores["digital"] * DEFAULT_WEIGHTS["digital"]
-            + pillar_scores["crosscheck"] * DEFAULT_WEIGHTS["crosscheck"],
-            1,
+            + pillar_scores["crosscheck"] * DEFAULT_WEIGHTS["crosscheck"]
         )
 
-        if composite >= 60:
+        # Apply ghost-fraud mitigations when live children were directly observed or operator is a civic institution
+        mitigation = 0.0
+        if children_observed and len(b_peers) == 0:
+            mitigation += 22.0
+        if public_inst:
+            mitigation += 18.0
+        composite = round(max(0.0, raw_composite - mitigation), 1)
+
+        if (children_observed and len(b_peers) == 0) or public_inst:
+            tier = "low"
+        elif composite >= 60:
             tier = "critical"
         elif composite >= 42:
             tier = "high"
@@ -409,6 +503,9 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "severeViolationCount": severe_violations,
             "highRiskViolationHits": high_risk_hits[:6],
             "violationSummary": list(fac.get("violationTexts") or [])[:5],
+            "childrenObservedInInspection": children_observed,
+            "childrenObservedEvidence": children_evidence[:4],
+            "isPublicInstitution": public_inst,
             "coLocatedCount": co_located_count,
             "sharedPhoneCount": shared_phone_count,
             "linkedEntityIds": linked_ids,

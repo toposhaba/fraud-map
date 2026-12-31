@@ -499,10 +499,22 @@ export function FacilityDossier({
         <div className="rounded-lg bg-amber-950/40 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2">
           <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
           <span>
-            <strong>Audit Lead Screening Only:</strong> Scores combine official public records and estimated CCDF
-            capacity exposure. Always verify directly against cited government records below.
+            <strong>Audit Lead Screening Only:</strong> Scores look for Minnesota-style ghost/phantom daycare patterns
+            (zero inspections, shell address clusters, visual mismatches, high subsidies with no public footprint).
           </span>
         </div>
+
+        {(facility.childrenObservedInInspection || facility.isPublicInstitution) && (
+          <div className="rounded-lg bg-emerald-950/50 border border-emerald-500/40 px-3 py-2 text-[11px] text-emerald-200 flex items-start gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+            <span>
+              <strong>Excluded from Ghost-Daycare Map:</strong>{' '}
+              {facility.childrenObservedInInspection
+                ? `State inspection records directly document live children and active classroom operations (${(facility.childrenObservedEvidence || []).join(', ')}). Licensing/safety citations are not ghost-daycare fraud.`
+                : 'Recognized civic/public institution (YMCA, Boys & Girls Club, School, or Hospital) with no ghost-billing indicators.'}
+            </span>
+          </div>
+        )}
 
         {/* Live Google Reviews & Legitimacy Rule-Out (Places UI Kit) */}
         <GoogleReviewsPanel

@@ -140,10 +140,21 @@ export default function App() {
       const baseScore = recomputeScore(fac.pillarScores, weights);
       const verdict = reviewVerdicts[fac.id] || null;
       const aiCleared = fac.aiAssessment?.suggestedStatus === 'cleared' && verdict !== 'flagged_no_reviews';
-      const isClearedLegit = verdict === 'ruled_out' || aiCleared;
+      const inspectorSawChildren = Boolean(
+        fac.childrenObservedInInspection &&
+          fac.coLocatedCount < 2 &&
+          verdict !== 'flagged_no_reviews'
+      );
+      const publicInst = Boolean(fac.isPublicInstitution && verdict !== 'flagged_no_reviews');
+      const isClearedLegit = verdict === 'ruled_out' || aiCleared || inspectorSawChildren || publicInst;
+
+      const mitigation =
+        (verdict === 'ruled_out' || aiCleared ? 25 : 0) +
+        (inspectorSawChildren ? 22 : 0) +
+        (publicInst ? 18 : 0);
 
       const adjusted = isClearedLegit
-        ? Math.max(0, Math.round((baseScore - 25) * 10) / 10)
+        ? Math.max(0, Math.round((baseScore - mitigation) * 10) / 10)
         : verdict === 'flagged_no_reviews'
           ? Math.min(100, Math.round((baseScore + 10) * 10) / 10)
           : baseScore;
