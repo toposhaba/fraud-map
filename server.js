@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps, getApp } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
+import { isImportAdmin } from './importAccess.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 try {
@@ -596,6 +597,9 @@ app.post('/api/import-csv', async (req, res) => {
     decoded = await adminAuth.verifyIdToken(match[1]);
   } catch {
     return res.status(401).json({ error: 'Invalid or expired authentication token.' });
+  }
+  if (!isImportAdmin(decoded)) {
+    return res.status(403).json({ error: 'This account is not authorized to import data.' });
   }
 
   const state = String(req.body?.state || '').toUpperCase().trim();

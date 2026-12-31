@@ -29,7 +29,7 @@ fraud-map/
 │   ├── state_registry.py   # All 50 states + DC regulatory rules & easiest->hardest metadata
 │   ├── ingest_tier1.py     # Live official Socrata API ingestors
 │   ├── scoring.py          # Explainable 6-pillar risk scoring & clustering engine
-│   ├── seed_firestore.mjs  # Publishes normalized facilities & state summaries to Firestore
+│   ├── seed_firestore.py   # Publishes facilities & state summaries to Firestore; removes stale records
 │   └── tests/              # Unit tests for scoring & clustering
 ├── docs/
 │   ├── METHODOLOGY.md      # Full Minneapolis benchmark research & scoring math
@@ -44,7 +44,7 @@ fraud-map/
 bun install   # or npm install
 
 # 2. Run the Python Tier 1 nationwide ETL pipeline (pulls live official state open data)
-python3 pipeline/ingest_tier1.py --per-state 150
+python3 pipeline/ingest_tier1.py --per-state 50 --hifld-per-state 18
 
 # 3. Run Python scoring unit tests
 python3 -m unittest discover -s pipeline/tests
@@ -53,3 +53,14 @@ python3 -m unittest discover -s pipeline/tests
 bun run build
 npm start
 ```
+
+## CSV Import Access
+Imports overwrite public figures, so only listed admins can run them. Set `IMPORT_ADMIN_EMAILS` (comma-separated Google account emails) in `.env` locally and on the Cloud Run service. If it is unset, all imports are refused.
+
+## Publishing Data
+The live map reads from Firestore, so regenerated data is not visible until it is seeded (requires `gcloud auth login`):
+```bash
+python3 pipeline/seed_firestore.py --list-stale   # read-only: live facilities no longer in the dataset
+python3 pipeline/seed_firestore.py --prune        # publish, then permanently delete those stale facilities
+```
+Without `--prune`, facilities dropped from the dataset stay on the public map with their old scores.
