@@ -1,0 +1,116 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection facilities/{facilityId} (server-owned public US childcare catalog):
+//    Ingested exclusively from official US state/federal public open-data portals by server/ETL Admin SDK.
+// 2. Collection stateStats/{stateCode} (server-owned 50-state + DC aggregates):
+//    Pre-aggregated state-level counts, coverage tiers, and regulatory benchmarks written by server/ETL Admin SDK.
+// 3. Collection audits/{auditId} (analyst visual verification checklists, PII-free):
+//    fields: ownerId (string, immutable, == request.auth.uid), reviewerLabel (string <= 80),
+//    facilityId (string <= 120, immutable, must exist in /facilities), facilityName (string <= 240),
+//    state (string matching ^[A-Z]{2}$, immutable), status (enum), isPublic (bool),
+//    playgroundVisible (enum), signageMatches (enum), buildingLooksLikeDaycare (enum),
+//    websiteVerified (enum), phoneVerified (enum), notes (string <= 2000),
+//    createdAt (string <= 40, immutable), updatedAt (string <= 40).
+// 4. Collection importBatches/{batchId} (server-written FOIA CSV import audit logs):
+//    fields: ownerId (string), ownerEmail (string), state (string), datasetType (string),
+//    fileName (string), totalRows (int), matchedCount (int), createdAt (string).
+//
+// Access Matrix:
+// - facilities/{facilityId}: get, list -> public (intentionally public civic open-data map); write -> server Admin SDK only (false).
+// - stateStats/{stateCode}: get, list -> public (intentionally public 50-state summary); write -> server Admin SDK only (false).
+// - audits/{auditId}:
+//     get, list -> public if resource.data.isPublic == true, OR owner if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+//     create -> authenticated owner (request.resource.data.ownerId == request.auth.uid) + valid schema + parent facility exists;
+//     update -> authenticated owner + immutable fields unchanged (ownerId, facilityId, state, createdAt) + valid schema;
+//     delete -> authenticated owner.
+// - importBatches/{batchId}:
+//     get, list -> authenticated owner only (resource.data.ownerId == request.auth.uid);
+//     write -> server Admin SDK only (false).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidAuditReview(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'reviewerLabel', 'facilityId', 'facilityName', 'state',
+          'status', 'isPublic', 'playgroundVisible', 'signageMatches',
+          'buildingLooksLikeDaycare', 'websiteVerified', 'phoneVerified',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'reviewerLabel', 'facilityId', 'facilityName', 'state',
+          'status', 'isPublic', 'playgroundVisible', 'signageMatches',
+          'buildingLooksLikeDaycare', 'websiteVerified', 'phoneVerified',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.reviewerLabel is string && data.reviewerLabel.size() > 0 && data.reviewerLabel.size() <= 80
+        && data.facilityId is string && data.facilityId.size() > 0 && data.facilityId.size() <= 120
+        && data.facilityName is string && data.facilityName.size() > 0 && data.facilityName.size() <= 240
+        && data.state is string && data.state.matches("^[A-Z]{2}$")
+        && data.status in ['unreviewed', 'needs_field_check', 'escalated', 'cleared']
+        && data.isPublic is bool
+        && data.playgroundVisible in ['unknown', 'yes', 'no', 'park_nearby']
+        && data.signageMatches in ['unknown', 'yes', 'no', 'covered_or_misspelled']
+        && data.buildingLooksLikeDaycare in ['unknown', 'yes', 'no']
+        && data.websiteVerified in ['unknown', 'active', 'none_or_broken']
+        && data.phoneVerified in ['unknown', 'answered', 'disconnected_or_voip']
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() >= 10 && data.updatedAt.size() <= 40;
+    }
+
+    match /facilities/{facilityId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /stateStats/{stateCode} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /audits/{auditId} {
+      allow get, list: if resource.data.isPublic == true
+        || (isAuthenticated() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidAuditReview(request.resource.data)
+        && exists(/databases/$(database)/documents/facilities/$(request.resource.data.facilityId));
+
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'facilityId', 'state', 'createdAt'])
+        && isValidAuditReview(request.resource.data);
+
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /importBatches/{batchId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,218 @@
+"""Nationwide 50-State + DC Child Care Regulatory & Open-Data Registry.
+
+Ordered conceptually from easiest & most complete open APIs (Tier 1)
+to structured bulk exports (Tier 2) and portal/FOIA states (Tier 3).
+Statutory sq-ft-per-child benchmarks follow HHS ACF National Database
+of Child Care Licensing Regulations defaults per state.
+"""
+
+from __future__ import annotations
+
+STATE_REGISTRY: list[dict] = [
+    # --- TIER 1: EASIEST & MOST COMPLETE (Live Machine-Readable Socrata Open APIs) ---
+    {
+        "state": "MA", "stateName": "Massachusetts", "lat": 42.4072, "lng": -71.3824,
+        "coverageTier": "tier1_full", "dataDifficulty": "Tier 1 — Open API + Actual Grant Dollars",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://educationtocareer.data.mass.gov/resource/dn4d-tjbb.json",
+        "foiaStatute": "MA Public Records Law (M.G.L. c. 66, § 10)",
+    },
+    {
+        "state": "DE", "stateName": "Delaware", "lat": 38.9108, "lng": -75.5277,
+        "coverageTier": "tier1_full", "dataDifficulty": "Tier 1 — Open API + Full Violations + CACFP",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.delaware.gov/resource/iuzd-3dbt.json",
+        "foiaStatute": "Delaware FOIA (29 Del. C. Ch. 100)",
+    },
+    {
+        "state": "TX", "stateName": "Texas", "lat": 31.9686, "lng": -99.9018,
+        "coverageTier": "tier1_full", "dataDifficulty": "Tier 1 — Open API + Subsidies + Deficiencies",
+        "minIndoorSqFtPerChild": 30, "minOutdoorSqFtPerChild": 80, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.texas.gov/resource/bc5r-88dy.json",
+        "foiaStatute": "Texas Public Information Act (Tex. Gov't Code Ch. 552)",
+    },
+    {
+        "state": "PA", "stateName": "Pennsylvania", "lat": 41.2033, "lng": -77.1945,
+        "coverageTier": "tier1_full", "dataDifficulty": "Tier 1 — Open API + Subsidies + Sanctions",
+        "minIndoorSqFtPerChild": 40, "minOutdoorSqFtPerChild": 65, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.pa.gov/resource/ajn5-kaxt.json",
+        "foiaStatute": "PA Right-to-Know Law (65 P.S. § 67.101)",
+    },
+    {
+        "state": "NY", "stateName": "New York", "lat": 42.9538, "lng": -75.5268,
+        "coverageTier": "tier1_full", "dataDifficulty": "Tier 1 — Open API + CACFP Cross-Join",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.ny.gov/resource/cb42-qumz.json",
+        "foiaStatute": "NY Freedom of Information Law (Pub. Off. Law Art. 6)",
+    },
+    {
+        "state": "WA", "stateName": "Washington", "lat": 47.7511, "lng": -120.7401,
+        "coverageTier": "tier2_licensing", "dataDifficulty": "Tier 1 — Open API + Subsidy IDs",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.wa.gov/resource/was8-3ni8.json",
+        "foiaStatute": "Washington Public Records Act (RCW 42.56)",
+    },
+    {
+        "state": "VT", "stateName": "Vermont", "lat": 44.5588, "lng": -72.5778,
+        "coverageTier": "tier2_licensing", "dataDifficulty": "Tier 1 — Open API + Pre-Geocoded",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.vermont.gov/resource/ctdw-tmfz.json",
+        "foiaStatute": "Vermont Public Records Act (1 V.S.A. § 315)",
+    },
+    # --- TIER 2: STRUCTURED BULK EXPORTS / PORTAL APIS (Next Rollout Wave) ---
+    {
+        "state": "MN", "stateName": "Minnesota", "lat": 46.7296, "lng": -94.6859,
+        "coverageTier": "tier2_licensing", "dataDifficulty": "Tier 2 — Calibration Benchmark (DHS + MDH Excel)",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://licensinglookup.dhs.state.mn.us/",
+        "foiaStatute": "MN Government Data Practices Act (Minn. Stat. Ch. 13)",
+    },
+    {
+        "state": "CO", "stateName": "Colorado", "lat": 39.5501, "lng": -105.7821,
+        "coverageTier": "tier2_licensing", "dataDifficulty": "Tier 1B — Open API (Needs Geocoding)",
+        "minIndoorSqFtPerChild": 30, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.colorado.gov/resource/a9rr-k8mu.json",
+        "foiaStatute": "Colorado Open Records Act (C.R.S. § 24-72-201)",
+    },
+    {
+        "state": "NJ", "stateName": "New Jersey", "lat": 40.0583, "lng": -74.4057,
+        "coverageTier": "pending", "dataDifficulty": "Tier 1B — Open API (Needs Geocoding)",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://data.nj.gov/resource/cru5-4rmm.json",
+        "foiaStatute": "NJ Open Public Records Act (N.J.S.A. 47:1A-1)",
+    },
+    {
+        "state": "CA", "stateName": "California", "lat": 36.7783, "lng": -119.4179,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — CDSS Bulk CSV Portal",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+        "foiaStatute": "California Public Records Act (Gov. Code § 7920.000)",
+    },
+    {
+        "state": "FL", "stateName": "Florida", "lat": 27.6648, "lng": -81.5158,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — DCF Bulk Provider Export",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 45, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://caressearch.myflfamilies.com/",
+        "foiaStatute": "Florida Sunshine Law (Fla. Stat. Ch. 119)",
+    },
+    {
+        "state": "IL", "stateName": "Illinois", "lat": 40.6331, "lng": -89.3985,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — DCFS Sunshine Portal",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://sunshine.dcfs.illinois.gov/",
+        "foiaStatute": "Illinois FOIA (5 ILCS 140)",
+    },
+    {
+        "state": "OH", "stateName": "Ohio", "lat": 40.4173, "lng": -82.9071,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — ODJFS Child Care Search",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 60, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://childcaresearch.ohio.gov/",
+        "foiaStatute": "Ohio Public Records Act (ORC § 149.43)",
+    },
+    {
+        "state": "GA", "stateName": "Georgia", "lat": 32.1656, "lng": -82.9001,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — DECAL KOALA Portal",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 100, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://families.decal.ga.gov/",
+        "foiaStatute": "Georgia Open Records Act (O.C.G.A. § 50-18-70)",
+    },
+    {
+        "state": "NC", "stateName": "North Carolina", "lat": 35.7596, "lng": -79.0193,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — NCDHHS Provider Search",
+        "minIndoorSqFtPerChild": 25, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://ncchildcare.ncdhhs.gov/",
+        "foiaStatute": "NC Public Records Law (G.S. Ch. 132)",
+    },
+    {
+        "state": "MI", "stateName": "Michigan", "lat": 44.3148, "lng": -85.6024,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — LARA Child Care Search",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://cclb.michigan.gov/",
+        "foiaStatute": "Michigan FOIA (MCL 15.231)",
+    },
+    {
+        "state": "VA", "stateName": "Virginia", "lat": 37.4316, "lng": -78.6569,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — VDOE Child Care Portal",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 6,
+        "portalUrl": "https://www.dss.virginia.gov/facility/search/cc2.cgi",
+        "foiaStatute": "Virginia FOIA (Va. Code § 2.2-3700)",
+    },
+    {
+        "state": "AZ", "stateName": "Arizona", "lat": 34.0489, "lng": -111.0937,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — ADHS AZ Care Check",
+        "minIndoorSqFtPerChild": 25, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://azcarecheck.azdhs.gov/",
+        "foiaStatute": "Arizona Public Records Law (A.R.S. § 39-121)",
+    },
+    {
+        "state": "TN", "stateName": "Tennessee", "lat": 35.5175, "lng": -86.5804,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — TN DHS Provider Locator",
+        "minIndoorSqFtPerChild": 30, "minOutdoorSqFtPerChild": 50, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://onedhs.tn.gov/csp",
+        "foiaStatute": "Tennessee Public Records Act (T.C.A. § 10-7-503)",
+    },
+    {
+        "state": "IN", "stateName": "Indiana", "lat": 40.2672, "lng": -86.1349,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — FSSA Child Care Finder",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://secure.in.gov/apps/fssa/providersearch/",
+        "foiaStatute": "Indiana APRA (IC 5-14-3)",
+    },
+    {
+        "state": "MO", "stateName": "Missouri", "lat": 37.9643, "lng": -91.8318,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — DESE Show Me Child Care",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://apps.dss.mo.gov/childcaresearch/",
+        "foiaStatute": "Missouri Sunshine Law (RSMo Ch. 610)",
+    },
+    {
+        "state": "MD", "stateName": "Maryland", "lat": 39.0458, "lng": -76.6413,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — MSDE CheckCCMD",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://www.checkccmd.org/",
+        "foiaStatute": "Maryland Public Information Act (GP § 4-101)",
+    },
+    {
+        "state": "WI", "stateName": "Wisconsin", "lat": 43.7844, "lng": -88.7879,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — DCF YoungStar Portal",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://childcarefinder.wisconsin.gov/",
+        "foiaStatute": "Wisconsin Open Records Law (Wis. Stat. § 19.31)",
+    },
+    {
+        "state": "CT", "stateName": "Connecticut", "lat": 41.6032, "lng": -73.0877,
+        "coverageTier": "pending", "dataDifficulty": "Tier 2 — OEC eLicense Portal",
+        "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12,
+        "portalUrl": "https://www.211childcare.org/",
+        "foiaStatute": "Connecticut FOIA (C.G.S. § 1-200)",
+    },
+    # --- TIER 3: REMAINING US STATES + DC (Portal / FOIA Wave) ---
+    {"state": "AL", "stateName": "Alabama", "lat": 32.3182, "lng": -86.9023, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 32, "minOutdoorSqFtPerChild": 60, "inspectionCadenceMonths": 12, "portalUrl": "https://apps.dhr.alabama.gov/daycare/", "foiaStatute": "Alabama Open Records Act (Ala. Code § 36-12-40)"},
+    {"state": "AK", "stateName": "Alaska", "lat": 64.2008, "lng": -149.4937, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://health.alaska.gov/dpa/Pages/ccare/", "foiaStatute": "Alaska Public Records Act (AS 40.25.110)"},
+    {"state": "AR", "stateName": "Arkansas", "lat": 35.2010, "lng": -91.8318, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://humanservices.arkansas.gov/", "foiaStatute": "Arkansas FOIA (A.C.A. § 25-19-101)"},
+    {"state": "DC", "stateName": "District of Columbia", "lat": 38.9072, "lng": -77.0369, "coverageTier": "pending", "dataDifficulty": "Tier 2 — OSSE My Child Care DC", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 60, "inspectionCadenceMonths": 12, "portalUrl": "https://mychildcaredc.org/", "foiaStatute": "DC FOIA (D.C. Code § 2-531)"},
+    {"state": "HI", "stateName": "Hawaii", "lat": 19.8968, "lng": -155.5828, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://humanservices.hawaii.gov/", "foiaStatute": "Hawaii UIPA (HRS Ch. 92F)"},
+    {"state": "ID", "stateName": "Idaho", "lat": 44.0682, "lng": -114.7420, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://idahostars.org/", "foiaStatute": "Idaho Public Records Act (I.C. § 74-101)"},
+    {"state": "IA", "stateName": "Iowa", "lat": 41.8780, "lng": -93.0977, "coverageTier": "pending", "dataDifficulty": "Tier 2 — Iowa HHS Portal", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://ccmis.dhs.state.ia.us/", "foiaStatute": "Iowa Open Records Law (Iowa Code Ch. 22)"},
+    {"state": "KS", "stateName": "Kansas", "lat": 39.0119, "lng": -98.4842, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://www.kdhe.ks.gov/", "foiaStatute": "Kansas Open Records Act (K.S.A. 45-215)"},
+    {"state": "KY", "stateName": "Kentucky", "lat": 37.8393, "lng": -84.2700, "coverageTier": "pending", "dataDifficulty": "Tier 2 — KYNECT Provider Search", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 60, "inspectionCadenceMonths": 12, "portalUrl": "https://benefind.ky.gov/", "foiaStatute": "Kentucky Open Records Act (KRS 61.870)"},
+    {"state": "LA", "stateName": "Louisiana", "lat": 30.9843, "lng": -91.9623, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://www.louisianabelieves.com/", "foiaStatute": "Louisiana Public Records Law (La. R.S. 44:1)"},
+    {"state": "ME", "stateName": "Maine", "lat": 45.2538, "lng": -69.4455, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://searchforchildcare.maine.gov/", "foiaStatute": "Maine FOAA (1 M.R.S. § 401)"},
+    {"state": "MS", "stateName": "Mississippi", "lat": 32.3547, "lng": -89.3985, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 6, "portalUrl": "https://msdh.ms.gov/", "foiaStatute": "Mississippi Public Records Act (Miss. Code § 25-61-1)"},
+    {"state": "MT", "stateName": "Montana", "lat": 46.8797, "lng": -110.3626, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://dphhs.mt.gov/", "foiaStatute": "Montana Public Records Act (MCA § 2-6-1001)"},
+    {"state": "NE", "stateName": "Nebraska", "lat": 41.4925, "lng": -99.9018, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 50, "inspectionCadenceMonths": 12, "portalUrl": "https://dhhs.ne.gov/", "foiaStatute": "Nebraska Public Records Statutes (Neb. Rev. Stat. § 84-712)"},
+    {"state": "NV", "stateName": "Nevada", "lat": 38.8026, "lng": -116.4194, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 37.5, "inspectionCadenceMonths": 12, "portalUrl": "https://nevadachildcare.org/", "foiaStatute": "Nevada Public Records Act (NRS Ch. 239)"},
+    {"state": "NH", "stateName": "New Hampshire", "lat": 43.1939, "lng": -71.5724, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 50, "inspectionCadenceMonths": 12, "portalUrl": "https://www.nh-connections.org/", "foiaStatute": "NH Right-to-Know Law (RSA 91-A)"},
+    {"state": "NM", "stateName": "New Mexico", "lat": 34.5199, "lng": -105.8701, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://www.nmececd.org/", "foiaStatute": "New Mexico IPRA (NMSA § 14-2-1)"},
+    {"state": "ND", "stateName": "North Dakota", "lat": 47.5515, "lng": -101.0020, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://www.hhs.nd.gov/", "foiaStatute": "North Dakota Open Records Law (NDCC § 44-04-18)"},
+    {"state": "OK", "stateName": "Oklahoma", "lat": 35.0078, "lng": -97.0929, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://oklahoma.gov/okdhs/", "foiaStatute": "Oklahoma Open Records Act (51 O.S. § 24A.1)"},
+    {"state": "OR", "stateName": "Oregon", "lat": 43.8041, "lng": -120.5542, "coverageTier": "pending", "dataDifficulty": "Tier 2 — DELC Find Child Care OR", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://findchildcareoregon.org/", "foiaStatute": "Oregon Public Records Law (ORS 192.311)"},
+    {"state": "RI", "stateName": "Rhode Island", "lat": 41.5801, "lng": -71.4774, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://dhs.ri.gov/", "foiaStatute": "Rhode Island APRA (R.I. Gen. Laws § 38-2-1)"},
+    {"state": "SC", "stateName": "South Carolina", "lat": 33.8361, "lng": -81.1637, "coverageTier": "pending", "dataDifficulty": "Tier 2 — SC Child Care Portal", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://www.scchildcare.org/", "foiaStatute": "South Carolina FOIA (S.C. Code § 30-4-10)"},
+    {"state": "SD", "stateName": "South Dakota", "lat": 43.9695, "lng": -99.9018, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 50, "inspectionCadenceMonths": 12, "portalUrl": "https://dss.sd.gov/", "foiaStatute": "South Dakota Open Records Law (SDCL § 1-27-1)"},
+    {"state": "UT", "stateName": "Utah", "lat": 39.3210, "lng": -111.0937, "coverageTier": "pending", "dataDifficulty": "Tier 2 — Care About Childcare", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 40, "inspectionCadenceMonths": 12, "portalUrl": "https://careaboutchildcare.utah.gov/", "foiaStatute": "Utah GRAMA (Utah Code § 63G-2-101)"},
+    {"state": "WV", "stateName": "West Virginia", "lat": 38.5976, "lng": -80.4549, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://dhhr.wv.gov/", "foiaStatute": "West Virginia FOIA (W. Va. Code § 29B-1-1)"},
+    {"state": "WY", "stateName": "Wyoming", "lat": 43.0760, "lng": -107.2903, "coverageTier": "pending", "dataDifficulty": "Tier 3 — State Portal / FOIA", "minIndoorSqFtPerChild": 35, "minOutdoorSqFtPerChild": 75, "inspectionCadenceMonths": 12, "portalUrl": "https://findchildcarewy.org/", "foiaStatute": "Wyoming Public Records Act (W.S. § 16-4-201)"},
+]
+
+STATE_MAP: dict[str, dict] = {item["state"]: item for item in STATE_REGISTRY}

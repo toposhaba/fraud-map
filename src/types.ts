@@ -1,0 +1,164 @@
+export type RiskTier = 'low' | 'elevated' | 'high' | 'critical';
+export type CoverageTier = 'tier1_full' | 'tier2_licensing' | 'tier3_baseline' | 'pending';
+
+export interface PillarScores {
+  funding: number;
+  compliance: number;
+  clustering: number;
+  physical: number;
+  digital: number;
+  crosscheck: number;
+}
+
+export interface RiskSignal {
+  pillar: keyof PillarScores;
+  severity: 'info' | 'medium' | 'high' | 'critical';
+  label: string;
+}
+
+export interface Facility {
+  id: string;
+  domain: string;
+  name: string;
+  legalName?: string;
+  licenseNumber: string;
+  facilityType: string;
+  licenseStatus: string;
+  address: string;
+  normalizedAddress: string;
+  city: string;
+  county: string;
+  state: string;
+  zipCode: string;
+  lat: number;
+  lng: number;
+  phone: string;
+  website: string;
+  capacity: number;
+  acceptsSubsidy: boolean;
+  estimatedAnnualFunding: number;
+  fundingPrograms: string[];
+  lastInspectionDate: string;
+  inspectionCount: number;
+  violationCount: number;
+  severeViolationCount?: number;
+  highRiskViolationHits: string[];
+  violationSummary?: string[];
+  coLocatedCount: number;
+  sharedPhoneCount: number;
+  linkedEntityIds: string[];
+  hasWebsite: boolean;
+  hasWorkingPhone: boolean;
+  websiteStatus: string;
+  requiredIndoorSqFt?: number;
+  requiredOutdoorSqFt?: number;
+  stateMinSqFtPerChild?: number;
+  compositeScore: number;
+  riskTier: RiskTier;
+  coverageTier: CoverageTier;
+  pillarScores: PillarScores;
+  signals: RiskSignal[];
+  sourceName: string;
+  sourceUrl: string;
+  updatedAt: string;
+}
+
+export interface StateSummary {
+  state: string;
+  stateName: string;
+  lat: number;
+  lng: number;
+  coverageTier: CoverageTier;
+  dataDifficulty: string;
+  facilityCount: number;
+  criticalCount: number;
+  highCount: number;
+  elevatedCount: number;
+  lowCount: number;
+  avgScore: number;
+  multiAddressClusters: number;
+  totalCapacity: number;
+  totalVerifiedFunding?: number;
+  minIndoorSqFtPerChild: number;
+  minOutdoorSqFtPerChild: number;
+  inspectionCadenceMonths: number;
+  portalUrl: string;
+  foiaStatute: string;
+  updatedAt: string;
+}
+
+export interface AuditReview {
+  id?: string;
+  ownerId: string;
+  reviewerLabel: string;
+  facilityId: string;
+  facilityName: string;
+  state: string;
+  status: 'unreviewed' | 'needs_field_check' | 'escalated' | 'cleared';
+  isPublic: boolean;
+  playgroundVisible: 'unknown' | 'yes' | 'no' | 'park_nearby';
+  signageMatches: 'unknown' | 'yes' | 'no' | 'covered_or_misspelled';
+  buildingLooksLikeDaycare: 'unknown' | 'yes' | 'no';
+  websiteVerified: 'unknown' | 'active' | 'none_or_broken';
+  phoneVerified: 'unknown' | 'answered' | 'disconnected_or_voip';
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PillarWeights {
+  funding: number;
+  compliance: number;
+  clustering: number;
+  physical: number;
+  digital: number;
+  crosscheck: number;
+}
+
+export interface FilterState {
+  state: string; // 'ALL' or 2-letter state code
+  search: string;
+  minScore: number;
+  onlySubsidy: boolean;
+  onlyMultiAddress: boolean;
+  onlyViolations: boolean;
+  onlyNoWebsite: boolean;
+  onlySharedPhone: boolean;
+  riskTiers: Record<RiskTier, boolean>;
+}
+
+export const DEFAULT_PILLAR_WEIGHTS: PillarWeights = {
+  funding: 25,
+  compliance: 20,
+  clustering: 20,
+  physical: 15,
+  digital: 10,
+  crosscheck: 10,
+};
+
+export function recomputeScore(scores: PillarScores, weights: PillarWeights): number {
+  const totalWeight =
+    weights.funding +
+    weights.compliance +
+    weights.clustering +
+    weights.physical +
+    weights.digital +
+    weights.crosscheck;
+  if (totalWeight <= 0) return 0;
+  const raw =
+    (scores.funding * weights.funding +
+      scores.compliance * weights.compliance +
+      scores.clustering * weights.clustering +
+      scores.physical * weights.physical +
+      scores.digital * weights.digital +
+      scores.crosscheck * weights.crosscheck) /
+    totalWeight;
+  return Math.round(raw * 10) / 10;
+}
+
+export function tierForScore(score: number): RiskTier {
+  if (score >= 65) return 'critical';
+  if (score >= 45) return 'high';
+  if (score >= 25) return 'elevated';
+  return 'low';
+}

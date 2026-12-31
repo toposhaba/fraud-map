@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "Facility": {
+      "title": "Childcare Facility",
+      "description": "Normalized US licensed childcare facility with public-records anomaly scoring across 6 pillars",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 120 },
+        "domain": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 240 },
+        "legalName": { "type": "string", "maxLength": 240 },
+        "licenseNumber": { "type": "string", "maxLength": 80 },
+        "facilityType": { "type": "string", "maxLength": 120 },
+        "licenseStatus": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "normalizedAddress": { "type": "string", "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 100 },
+        "county": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 2, "pattern": "^[A-Z]{2}$" },
+        "zipCode": { "type": "string", "maxLength": 15 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "website": { "type": "string", "maxLength": 300 },
+        "capacity": { "type": "integer" },
+        "acceptsSubsidy": { "type": "boolean" },
+        "estimatedAnnualFunding": { "type": "number" },
+        "fundingPrograms": { "type": "array" },
+        "lastInspectionDate": { "type": "string", "maxLength": 32 },
+        "inspectionCount": { "type": "integer" },
+        "violationCount": { "type": "integer" },
+        "highRiskViolationHits": { "type": "array" },
+        "coLocatedCount": { "type": "integer" },
+        "sharedPhoneCount": { "type": "integer" },
+        "linkedEntityIds": { "type": "array" },
+        "hasWebsite": { "type": "boolean" },
+        "hasWorkingPhone": { "type": "boolean" },
+        "websiteStatus": { "type": "string", "maxLength": 40 },
+        "buildingSqFt": { "type": "number" },
+        "stateMinSqFtPerChild": { "type": "number" },
+        "nearestParkMeters": { "type": "number" },
+        "compositeScore": { "type": "number" },
+        "riskTier": { "type": "string", "pattern": "^(low|elevated|high|critical)$" },
+        "coverageTier": { "type": "string", "pattern": "^(tier1_full|tier2_licensing|tier3_baseline)$" },
+        "pillarScores": { "type": "object" },
+        "signals": { "type": "array" },
+        "sourceName": { "type": "string", "maxLength": 120 },
+        "sourceUrl": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "domain", "name", "state", "address", "lat", "lng", "compositeScore", "riskTier", "coverageTier"]
+    },
+    "StateSummary": {
+      "title": "State Summary",
+      "description": "Pre-aggregated state-level coverage and risk summary for the nationwide US map",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string", "maxLength": 2, "pattern": "^[A-Z]{2}$" },
+        "stateName": { "type": "string", "maxLength": 60 },
+        "coverageTier": { "type": "string", "pattern": "^(tier1_full|tier2_licensing|tier3_baseline|pending)$" },
+        "dataDifficulty": { "type": "string", "maxLength": 40 },
+        "facilityCount": { "type": "integer" },
+        "criticalCount": { "type": "integer" },
+        "highCount": { "type": "integer" },
+        "elevatedCount": { "type": "integer" },
+        "lowCount": { "type": "integer" },
+        "avgScore": { "type": "number" },
+        "multiAddressClusters": { "type": "integer" },
+        "totalCapacity": { "type": "integer" },
+        "minIndoorSqFtPerChild": { "type": "number" },
+        "minOutdoorSqFtPerChild": { "type": "number" },
+        "inspectionCadenceMonths": { "type": "integer" },
+        "portalUrl": { "type": "string", "maxLength": 400 },
+        "foiaStatute": { "type": "string", "maxLength": 120 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["state", "stateName", "coverageTier", "facilityCount", "avgScore", "lat", "lng"]
+    },
+    "AuditReview": {
+      "title": "Analyst Visual & Field Audit Review",
+      "description": "Human-in-the-loop verification checklist and analyst notes for a facility",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "reviewerLabel": { "type": "string", "maxLength": 80 },
+        "facilityId": { "type": "string", "maxLength": 120 },
+        "facilityName": { "type": "string", "maxLength": 240 },
+        "state": { "type": "string", "maxLength": 2, "pattern": "^[A-Z]{2}$" },
+        "status": { "type": "string", "pattern": "^(unreviewed|needs_field_check|escalated|cleared)$" },
+        "isPublic": { "type": "boolean" },
+        "playgroundVisible": { "type": "string", "pattern": "^(unknown|yes|no|park_nearby)$" },
+        "signageMatches": { "type": "string", "pattern": "^(unknown|yes|no|covered_or_misspelled)$" },
+        "buildingLooksLikeDaycare": { "type": "string", "pattern": "^(unknown|yes|no)$" },
+        "websiteVerified": { "type": "string", "pattern": "^(unknown|active|none_or_broken)$" },
+        "phoneVerified": { "type": "string", "pattern": "^(unknown|answered|disconnected_or_voip)$" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "facilityId", "facilityName", "state", "status", "isPublic", "updatedAt"]
+    },
+    "ImportBatch": {
+      "title": "Public Records CSV Import Batch",
+      "description": "Audit trail of uploaded FOIA/state subsidy or inspection spreadsheets",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 160 },
+        "state": { "type": "string", "maxLength": 2, "pattern": "^[A-Z]{2}$" },
+        "datasetType": { "type": "string", "pattern": "^(ccdf_payments|cacfp_nutrition|inspections|licensing)$" },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "totalRows": { "type": "integer" },
+        "matchedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "state", "datasetType", "fileName", "totalRows", "matchedCount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/facilities/{facilityId}": {
+      "schema": "Facility",
+      "description": "Publicly readable nationwide childcare facility records and anomaly scores (server-written via Admin SDK)"
+    },
+    "/stateStats/{stateCode}": {
+      "schema": "StateSummary",
+      "description": "Pre-aggregated 50-state + DC summaries and state regulatory benchmarks (server-written via Admin SDK)"
+    },
+    "/audits/{auditId}": {
+      "schema": "AuditReview",
+      "description": "Analyst visual verification checklists and audit notes; public audits readable by all, private drafts readable only by owner"
+    },
+    "/importBatches/{batchId}": {
+      "schema": "ImportBatch",
+      "description": "Authenticated user FOIA/CSV import logs (server-written via Admin SDK)"
+    }
+  }
+}

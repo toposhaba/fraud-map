@@ -1,0 +1,261 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { collection, getDocs } from 'firebase/firestore';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { Loader2 } from 'lucide-react';
+import { auth, db, handleFirestoreError, OperationType, signInWithGoogle, signOutUser } from './firebase';
+import {
+  DEFAULT_PILLAR_WEIGHTS,
+  recomputeScore,
+  tierForScore,
+  type Facility,
+  type FilterState,
+  type PillarWeights,
+  type StateSummary,
+} from './types';
+import { HeaderBar } from './components/HeaderBar';
+import { FilterSidebar } from './components/FilterSidebar';
+import { USFraudMap, type ScoredFacility } from './components/USFraudMap';
+import { FacilityDossier } from './components/FacilityDossier';
+import { StateCoverageModal } from './components/StateCoverageModal';
+
+export default function App() {
+  const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [states, setStates] = useState<StateSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [user, setUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authPromptUrl, setAuthPromptUrl] = useState<string | null>(null);
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showCoverage, setShowCoverage] = useState(false);
+
+  const [weights, setWeights] = useState<PillarWeights>(DEFAULT_PILLAR_WEIGHTS);
+  const [filters, setFilters] = useState<FilterState>({
+    state: 'ALL',
+    search: '',
+    minScore: 0,
+    onlySubsidy: false,
+    onlyMultiAddress: false,
+    onlyViolations: false,
+    onlyNoWebsite: false,
+    onlySharedPhone: false,
+    riskTiers: { critical: true, high: true, elevated: true, low: true },
+  });
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      if (u) {
+        setAuthError(null);
+        setAuthPromptUrl(null);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  const fetchCatalog = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const [facSnap, stateSnap] = await Promise.all([
+        getDocs(collection(db, 'facilities')),
+        getDocs(collection(db, 'stateStats')),
+      ]);
+      const facList = facSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Facility, 'id'>) }));
+      const stateList = stateSnap.docs.map((d) => d.data() as StateSummary);
+      setFacilities(facList);
+      setStates(stateList);
+    } catch (err) {
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'facilities');
+      } catch (wrapped) {
+        setLoadError(wrapped instanceof Error ? wrapped.message : 'Unable to load nationwide facility records.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCatalog();
+  }, [fetchCatalog]);
+
+  const handleSignIn = useCallback(async (): Promise<User | null> => {
+    setAuthError(null);
+    setAuthPromptUrl(null);
+    const res = await signInWithGoogle();
+    if (res.user) return res.user;
+    if (res.errorMessage) setAuthError(res.errorMessage);
+    if (res.needsStandaloneTab && res.standaloneUrl) setAuthPromptUrl(res.standaloneUrl);
+    return null;
+  }, []);
+
+  // Dynamically re-score all facilities whenever the analyst tunes pillar weights
+  const scoredFacilities: ScoredFacility[] = useMemo(() => {
+    return facilities
+      .map((fac) => {
+        const liveScore = recomputeScore(fac.pillarScores, weights);
+        return {
+          ...fac,
+          liveScore,
+          liveTier: tierForScore(liveScore),
+        };
+      })
+      .sort((a, b) => b.liveScore - a.liveScore);
+  }, [facilities, weights]);
+
+  const filteredFacilities = useMemo(() => {
+    const q = filters.search.trim().toLowerCase();
+    return scoredFacilities.filter((fac) => {
+      if (filters.state !== 'ALL' && fac.state !== filters.state) return false;
+      if (!filters.riskTiers[fac.liveTier]) return false;
+      if (fac.liveScore < filters.minScore) return false;
+      if (filters.onlySubsidy && !fac.acceptsSubsidy) return false;
+      if (filters.onlyMultiAddress && fac.coLocatedCount < 2) return false;
+      if (filters.onlyViolations && fac.violationCount <= 0) return false;
+      if (filters.onlyNoWebsite && fac.hasWebsite) return false;
+      if (filters.onlySharedPhone && fac.sharedPhoneCount < 2) return false;
+      if (q) {
+        const hay = `${fac.name} ${fac.address} ${fac.city} ${fac.county} ${fac.licenseNumber} ${fac.legalName || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [scoredFacilities, filters]);
+
+  const selectedFacility = useMemo(
+    () => scoredFacilities.find((f) => f.id === selectedId) || null,
+    [scoredFacilities, selectedId]
+  );
+
+  const highPriorityCount = useMemo(
+    () => scoredFacilities.filter((f) => f.liveTier === 'critical' || f.liveTier === 'high').length,
+    [scoredFacilities]
+  );
+
+  const multiAddressCount = useMemo(
+    () => scoredFacilities.filter((f) => f.coLocatedCount >= 2).length,
+    [scoredFacilities]
+  );
+
+  const activeStatesCount = useMemo(
+    () => states.filter((s) => s.facilityCount > 0).length,
+    [states]
+  );
+
+  function handleSelectState(stateCode: string) {
+    setSelectedId(null);
+    setFilters((prev) => ({ ...prev, state: stateCode }));
+  }
+
+  function handleExportCsv() {
+    const headers = [
+      'id', 'state', 'name', 'licenseNumber', 'address', 'city', 'zipCode', 'capacity',
+      'acceptsSubsidy', 'estimatedAnnualFunding', 'violationCount', 'coLocatedCount',
+      'sharedPhoneCount', 'phone', 'website', 'anomalyScore', 'riskTier', 'sourceName',
+    ];
+    const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = filteredFacilities.map((f) =>
+      [
+        f.id, f.state, f.name, f.licenseNumber, f.address, f.city, f.zipCode, f.capacity,
+        f.acceptsSubsidy, f.estimatedAnnualFunding, f.violationCount, f.coLocatedCount,
+        f.sharedPhoneCount, f.phone, f.website, f.liveScore, f.liveTier, f.sourceName,
+      ]
+        .map(escape)
+        .join(',')
+    );
+    const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fraud-map-${filters.state.toLowerCase()}-leads.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+      <HeaderBar
+        totalFacilities={facilities.length}
+        activeStatesCount={activeStatesCount}
+        highPriorityCount={highPriorityCount}
+        multiAddressCount={multiAddressCount}
+        user={user}
+        authPromptUrl={authPromptUrl}
+        authError={authError}
+        onSignIn={handleSignIn}
+        onSignOut={signOutUser}
+        onOpenCoverage={() => setShowCoverage(true)}
+        onExportCsv={handleExportCsv}
+      />
+
+      {loadError && (
+        <div
+          role="alert"
+          className="px-4 py-2 bg-red-950/80 border-b border-red-500/40 text-red-200 text-xs flex items-center justify-between"
+        >
+          <span>Data load error: {loadError}</span>
+          <button type="button" onClick={fetchCatalog} className="underline font-semibold cursor-pointer">
+            Retry
+          </button>
+        </div>
+      )}
+
+      <main className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+        <FilterSidebar
+          filters={filters}
+          weights={weights}
+          states={states}
+          facilities={filteredFacilities}
+          selectedId={selectedId}
+          onFiltersChange={setFilters}
+          onWeightsChange={setWeights}
+          onSelectFacility={(fac) => setSelectedId(fac.id)}
+          onSelectState={handleSelectState}
+        />
+
+        <div className="flex-1 relative min-h-[380px] h-full">
+          {loading ? (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-slate-400">
+              <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
+              <span className="text-xs">Loading nationwide public childcare records...</span>
+            </div>
+          ) : (
+            <USFraudMap
+              facilities={filteredFacilities}
+              states={states}
+              selectedState={filters.state}
+              selectedFacility={selectedFacility}
+              onSelectFacility={(fac) => setSelectedId(fac ? fac.id : null)}
+              onSelectState={handleSelectState}
+            />
+          )}
+        </div>
+
+        {selectedFacility && (
+          <FacilityDossier
+            facility={selectedFacility}
+            allFacilities={scoredFacilities}
+            user={user}
+            onClose={() => setSelectedId(null)}
+            onSelectFacility={(fac) => setSelectedId(fac.id)}
+            onRequireSignIn={handleSignIn}
+          />
+        )}
+      </main>
+
+      {showCoverage && (
+        <StateCoverageModal
+          states={states}
+          user={user}
+          onClose={() => setShowCoverage(false)}
+          onSelectState={handleSelectState}
+          onRequireSignIn={handleSignIn}
+          onImportSuccess={fetchCatalog}
+        />
+      )}
+    </div>
+  );
+}
