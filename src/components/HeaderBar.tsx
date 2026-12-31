@@ -3,7 +3,8 @@ import { ShieldAlert, Globe2, Download, LogIn, LogOut, MapPin, AlertTriangle, Bu
 import type { User } from 'firebase/auth';
 
 interface HeaderBarProps {
-  totalFacilities: number;
+  anomalyCount: number;
+  hiddenLegitCount: number;
   activeStatesCount: number;
   highPriorityCount: number;
   multiAddressCount: number;
@@ -17,7 +18,8 @@ interface HeaderBarProps {
 }
 
 export function HeaderBar({
-  totalFacilities,
+  anomalyCount,
+  hiddenLegitCount,
   activeStatesCount,
   highPriorityCount,
   multiAddressCount,
@@ -39,25 +41,25 @@ export function HeaderBar({
           <div className="flex items-center gap-2">
             <h1 className="text-base font-bold tracking-tight text-white">Fraud Map</h1>
             <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              Phase 1 · US Daycare Oversight
+              Anomalies Only · US Daycare Oversight
             </span>
           </div>
           <p className="text-[11px] text-slate-400">
-            Nationwide public-records anomaly screening · Audit leads only, not proof of wrongdoing
+            Showing flagged anomalies only ({hiddenLegitCount.toLocaleString()} legit/low-risk sites excluded) · Audit leads, not proof of wrongdoing
           </p>
         </div>
       </div>
 
       {/* Live National KPI Strip */}
-      <div className="hidden xl:flex items-center gap-4 text-xs">
+      <div className="hidden xl:flex items-center gap-3 text-xs">
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">
-          <MapPin className="w-3.5 h-3.5 text-sky-400" />
-          <span className="text-slate-400">Facilities:</span>
-          <span className="font-semibold text-white">{totalFacilities.toLocaleString()}</span>
+          <MapPin className="w-3.5 h-3.5 text-amber-400" />
+          <span className="text-slate-400">Anomalies:</span>
+          <span className="font-semibold text-white">{anomalyCount.toLocaleString()}</span>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">
           <Globe2 className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-slate-400">Live States:</span>
+          <span className="text-slate-400">States Scanned:</span>
           <span className="font-semibold text-white">{activeStatesCount} / 51</span>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">

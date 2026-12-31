@@ -35,7 +35,9 @@ interface FilterSidebarProps {
   weights: PillarWeights;
   states: StateSummary[];
   facilities: ScoredFacility[];
-  totalFacilityCount: number;
+  totalAnomalyCount: number;
+  hiddenLegitCount: number;
+  stateAnomalyCounts: Record<string, number>;
   selectedId: string | null;
   onFiltersChange: (next: FilterState) => void;
   onWeightsChange: (next: PillarWeights) => void;
@@ -70,7 +72,9 @@ export function FilterSidebar({
   weights,
   states,
   facilities,
-  totalFacilityCount,
+  totalAnomalyCount,
+  hiddenLegitCount,
+  stateAnomalyCounts,
   selectedId,
   onFiltersChange,
   onWeightsChange,
@@ -79,17 +83,16 @@ export function FilterSidebar({
 }: FilterSidebarProps) {
   const [showWeights, setShowWeights] = useState(false);
 
-  const liveStatesCount = states.filter((s) => s.facilityCount > 0).length;
-  // Show Tier-1 Deep API states + MN (Minneapolis calibration) as 1-click quick chips; all 51 in dropdown + map
+  const statesWithAnomalies = states.filter((s) => (stateAnomalyCounts[s.state] || 0) > 0);
+  // Show top states with active anomalies (+ MN & selected state) as 1-click quick chips
   const quickStates = states
-    .filter((s) => s.facilityCount > 0 && (s.coverageTier === 'tier1_full' || s.state === 'MN' || s.state === filters.state))
-    .sort((a, b) => b.facilityCount - a.facilityCount || a.state.localeCompare(b.state));
+    .filter((s) => (stateAnomalyCounts[s.state] || 0) > 0 && (s.coverageTier === 'tier1_full' || s.state === 'MN' || s.state === filters.state))
+    .sort((a, b) => (stateAnomalyCounts[b.state] || 0) - (stateAnomalyCounts[a.state] || 0) || a.state.localeCompare(b.state));
 
   const sortedStates = [...states].sort((a, b) => {
-    if (a.coverageTier !== b.coverageTier) {
-      const rank = { tier1_full: 0, tier2_licensing: 1, tier3_baseline: 2, pending: 3 };
-      return rank[a.coverageTier] - rank[b.coverageTier];
-    }
+    const ca = stateAnomalyCounts[a.state] || 0;
+    const cb = stateAnomalyCounts[b.state] || 0;
+    if (cb !== ca) return cb - ca;
     return a.stateName.localeCompare(b.stateName);
   });
 
@@ -97,11 +100,11 @@ export function FilterSidebar({
     <aside className="w-full lg:w-[375px] xl:w-[405px] flex-shrink-0 border-r border-slate-800 bg-slate-900/95 flex flex-col h-full overflow-hidden">
       {/* Controls Header */}
       <div className="p-3.5 border-b border-slate-800 space-y-2.5 overflow-y-auto max-h-[58%] flex-shrink-0">
-        {/* 1-Click Quick State Chips (All 51 live via dropdown or map bubbles) */}
+        {/* 1-Click Quick State Chips (Anomalies Only) */}
         <div>
           <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            <span>All {liveStatesCount}/51 Live · Priority States</span>
-            <span className="text-[10px] font-normal text-emerald-400">50 States + DC Active</span>
+            <span>States w/ Anomalies ({statesWithAnomalies.length}/51)</span>
+            <span className="text-[10px] font-normal text-amber-400">Legit sites excluded</span>
           </div>
           <div className="flex flex-wrap gap-1">
             <button
@@ -113,23 +116,26 @@ export function FilterSidebar({
                   : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
               }`}
             >
-              All US ({totalFacilityCount})
+              All Anomalies ({totalAnomalyCount})
             </button>
-            {quickStates.map((st) => (
-              <button
-                key={st.state}
-                type="button"
-                onClick={() => onSelectState(st.state)}
-                title={`${st.stateName}: ${st.facilityCount} live centers`}
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-                  filters.state === st.state
-                    ? 'bg-sky-600 text-white border-sky-400'
-                    : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-sky-500/60'
-                }`}
-              >
-                {st.state} <span className="opacity-70">{st.facilityCount}</span>
-              </button>
-            ))}
+            {quickStates.map((st) => {
+              const cnt = stateAnomalyCounts[st.state] || 0;
+              return (
+                <button
+                  key={st.state}
+                  type="button"
+                  onClick={() => onSelectState(st.state)}
+                  title={`${st.stateName}: ${cnt} flagged anomalies`}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                    filters.state === st.state
+                      ? 'bg-sky-600 text-white border-sky-400'
+                      : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-sky-500/60'
+                  }`}
+                >
+                  {st.state} <span className="opacity-70">{cnt}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -141,12 +147,15 @@ export function FilterSidebar({
             onChange={(e) => onSelectState(e.target.value)}
             className="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-sky-500"
           >
-            <option value="ALL">All 50 States + DC</option>
-            {sortedStates.map((st) => (
-              <option key={st.state} value={st.state}>
-                {st.state} — {st.stateName} ({st.facilityCount > 0 ? `${st.facilityCount} live` : 'FOIA'})
-              </option>
-            ))}
+            <option value="ALL">All States ({totalAnomalyCount} anomalies)</option>
+            {sortedStates.map((st) => {
+              const cnt = stateAnomalyCounts[st.state] || 0;
+              return (
+                <option key={st.state} value={st.state}>
+                  {st.state} — {st.stateName} ({cnt > 0 ? `${cnt} anomalies` : '0 anomalies'})
+                </option>
+              );
+            })}
           </select>
 
           <div className="relative flex items-center">
@@ -173,14 +182,14 @@ export function FilterSidebar({
             type="text"
             value={filters.search}
             onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
-            placeholder="Search daycare, street, city, license #..."
+            placeholder="Search anomalous daycare, street, city, license #..."
             className="w-full rounded-lg bg-slate-950 border border-slate-700 pl-8 pr-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
           />
         </div>
 
-        {/* Risk Tier Pills */}
-        <div className="grid grid-cols-4 gap-1.5">
-          {(['critical', 'high', 'elevated', 'low'] as RiskTier[]).map((tier) => {
+        {/* Anomaly Severity Pills (Critical, High, Elevated only) */}
+        <div className="grid grid-cols-3 gap-1.5">
+          {(['critical', 'high', 'elevated'] as RiskTier[]).map((tier) => {
             const active = filters.riskTiers[tier];
             return (
               <button
@@ -284,15 +293,26 @@ export function FilterSidebar({
 
           <button
             type="button"
-            onClick={() => onFiltersChange({ ...filters, hideRuledOut: !filters.hideRuledOut })}
+            onClick={() =>
+              onFiltersChange({
+                ...filters,
+                hideRuledOut: !filters.hideRuledOut,
+                riskTiers: { ...filters.riskTiers, low: filters.hideRuledOut },
+              })
+            }
             className={`col-span-2 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
               filters.hideRuledOut
-                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-semibold'
-                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 font-semibold'
+                : 'bg-slate-950 border-slate-700 text-slate-300 hover:text-white'
             }`}
+            title="Map always shows anomalies only; toggle this only if you need to inspect ruled-out or low-risk records in the list."
           >
             <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0 text-emerald-400" />
-            <span>{filters.hideRuledOut ? 'Hiding Ruled-Out (Google Reviews)' : 'Hide Ruled-Out (Google Reviews)'}</span>
+            <span>
+              {filters.hideRuledOut
+                ? `Hiding ${hiddenLegitCount.toLocaleString()} Legit / Cleared Sites`
+                : `Showing Legit in List Only (Map = Anomalies Only)`}
+            </span>
           </button>
         </div>
 

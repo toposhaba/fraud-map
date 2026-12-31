@@ -59,8 +59,8 @@ export default function App() {
     onlyNoWebsite: false,
     onlySharedPhone: false,
     onlyAiAssessed: false,
-    hideRuledOut: false,
-    riskTiers: { critical: true, high: true, elevated: true, low: true },
+    hideRuledOut: true,
+    riskTiers: { critical: true, high: true, elevated: true, low: false },
   });
 
   useEffect(() => {
@@ -139,27 +139,44 @@ export default function App() {
     return facilities.map((fac) => {
       const baseScore = recomputeScore(fac.pillarScores, weights);
       const verdict = reviewVerdicts[fac.id] || null;
-      // Google Reviews rule-out drops composite priority by 25 pts (clamped >= 0); zero-review flag boosts +10 pts
-      const adjusted =
-        verdict === 'ruled_out'
-          ? Math.max(0, Math.round((baseScore - 25) * 10) / 10)
-          : verdict === 'flagged_no_reviews'
-            ? Math.min(100, Math.round((baseScore + 10) * 10) / 10)
-            : baseScore;
+      const aiCleared = fac.aiAssessment?.suggestedStatus === 'cleared' && verdict !== 'flagged_no_reviews';
+      const isClearedLegit = verdict === 'ruled_out' || aiCleared;
+
+      const adjusted = isClearedLegit
+        ? Math.max(0, Math.round((baseScore - 25) * 10) / 10)
+        : verdict === 'flagged_no_reviews'
+          ? Math.min(100, Math.round((baseScore + 10) * 10) / 10)
+          : baseScore;
       return {
         ...fac,
         liveScore: adjusted,
-        liveTier: verdict === 'ruled_out' ? 'low' : tierForScore(adjusted),
+        liveTier: isClearedLegit ? 'low' : tierForScore(adjusted),
         reviewVerdict: verdict,
+        isClearedLegit,
       };
     });
   }, [facilities, weights, reviewVerdicts]);
+
+  const allAnomalies = useMemo(
+    () => scoredFacilities.filter((f) => !f.isClearedLegit && f.liveTier !== 'low'),
+    [scoredFacilities]
+  );
+
+  const hiddenLegitCount = scoredFacilities.length - allAnomalies.length;
+
+  const stateAnomalyCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const f of allAnomalies) {
+      counts[f.state] = (counts[f.state] || 0) + 1;
+    }
+    return counts;
+  }, [allAnomalies]);
 
   const filteredFacilities = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
     const list = scoredFacilities.filter((fac) => {
       if (filters.state !== 'ALL' && fac.state !== filters.state) return false;
-      if (filters.hideRuledOut && fac.reviewVerdict === 'ruled_out') return false;
+      if (filters.hideRuledOut && (fac.isClearedLegit || fac.liveTier === 'low')) return false;
       if (!filters.riskTiers[fac.liveTier]) return false;
       if (fac.liveScore < filters.minScore) return false;
       if (filters.onlySubsidy && !fac.acceptsSubsidy) return false;
@@ -198,13 +215,13 @@ export default function App() {
   );
 
   const highPriorityCount = useMemo(
-    () => scoredFacilities.filter((f) => f.liveTier === 'critical' || f.liveTier === 'high').length,
-    [scoredFacilities]
+    () => allAnomalies.filter((f) => f.liveTier === 'critical' || f.liveTier === 'high').length,
+    [allAnomalies]
   );
 
   const multiAddressCount = useMemo(
-    () => scoredFacilities.filter((f) => f.coLocatedCount >= 2).length,
-    [scoredFacilities]
+    () => allAnomalies.filter((f) => f.coLocatedCount >= 2).length,
+    [allAnomalies]
   );
 
   const activeStatesCount = useMemo(
@@ -240,7 +257,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `fraud-map-${filters.state.toLowerCase()}-leads.csv`;
+    a.download = `fraud-map-${filters.state.toLowerCase()}-anomalies.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -252,7 +269,9 @@ export default function App() {
         weights={weights}
         states={states}
         facilities={filteredFacilities}
-        totalFacilityCount={facilities.length}
+        totalAnomalyCount={allAnomalies.length}
+        hiddenLegitCount={hiddenLegitCount}
+        stateAnomalyCounts={stateAnomalyCounts}
         selectedId={selectedId}
         onFiltersChange={setFilters}
         onWeightsChange={setWeights}
@@ -264,11 +283,12 @@ export default function App() {
         {loading ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-slate-400">
             <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
-            <span className="text-xs">Loading nationwide 50-state public childcare records...</span>
+            <span className="text-xs">Loading nationwide 50-state public childcare anomalies...</span>
           </div>
         ) : (
           <USFraudMap
             facilities={filteredFacilities}
+            hiddenLegitCount={hiddenLegitCount}
             states={states}
             selectedState={filters.state}
             selectedFacility={selectedFacility}
@@ -295,7 +315,8 @@ export default function App() {
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
       <HeaderBar
-        totalFacilities={facilities.length}
+        anomalyCount={allAnomalies.length}
+        hiddenLegitCount={hiddenLegitCount}
         activeStatesCount={activeStatesCount}
         highPriorityCount={highPriorityCount}
         multiAddressCount={multiAddressCount}

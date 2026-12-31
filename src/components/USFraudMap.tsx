@@ -7,10 +7,12 @@ export interface ScoredFacility extends Facility {
   liveScore: number;
   liveTier: RiskTier;
   reviewVerdict?: ReviewVerdict | null;
+  isClearedLegit?: boolean;
 }
 
 interface USFraudMapProps {
   facilities: ScoredFacility[];
+  hiddenLegitCount: number;
   states: StateSummary[];
   selectedState: string;
   selectedFacility: ScoredFacility | null;
@@ -74,6 +76,7 @@ function MapCameraController({
 
 export function USFraudMap({
   facilities,
+  hiddenLegitCount,
   states,
   selectedState,
   selectedFacility,
@@ -110,17 +113,33 @@ export function USFraudMap({
     );
   }
 
-  const showStateOverview = selectedState === 'ALL' && zoom <= 5;
-  const liveStatesCount = states.filter((s) => s.facilityCount > 0).length;
+  // Strictly plot anomalies only on the map (never plot legit/low-risk or cleared/ruled-out sites)
+  const anomalyPins = facilities.filter((f) => !f.isClearedLegit && f.liveTier !== 'low');
 
-  // Viewport-aware pin selection so panning to ANY state always shows that region's pins
+  // Compute live per-state anomaly counts for the national bubble overview
+  const stateAnomalyStats = new Map<string, { total: number; highCrit: number }>();
+  for (const fac of anomalyPins) {
+    const cur = stateAnomalyStats.get(fac.state) || { total: 0, highCrit: 0 };
+    cur.total += 1;
+    if (fac.liveTier === 'critical' || fac.liveTier === 'high') cur.highCrit += 1;
+    stateAnomalyStats.set(fac.state, cur);
+  }
+
+  const showStateOverview = selectedState === 'ALL' && zoom <= 5;
+  const statesWithAnomalies = states.filter((s) => (stateAnomalyStats.get(s.state)?.total ?? 0) > 0);
+
+  // Viewport-aware pin selection so panning to ANY state always shows that region's anomaly pins
   const inViewport =
     bounds && !showStateOverview
-      ? facilities.filter(
+      ? anomalyPins.filter(
           (f) => f.lat <= bounds.north && f.lat >= bounds.south && f.lng <= bounds.east && f.lng >= bounds.west
         )
-      : facilities;
-  const visibleFacilities = (inViewport.length > 0 ? inViewport : facilities).slice(0, 260);
+      : anomalyPins;
+  const visibleFacilities = (inViewport.length > 0 ? inViewport : anomalyPins).slice(0, 260);
+
+  const selectedIsAnomaly = Boolean(
+    selectedFacility && !selectedFacility.isClearedLegit && selectedFacility.liveTier !== 'low'
+  );
 
   return (
     <div className="relative w-full h-full min-h-[420px]">
@@ -145,8 +164,9 @@ export function USFraudMap({
         </div>
 
         {showStateOverview ? (
-          <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-sky-500/40 text-xs text-sky-200 shadow-lg">
-            <strong>{liveStatesCount}/51 Jurisdictions</strong> mapped live nationwide · Click any state bubble to inspect
+          <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-amber-500/40 text-xs text-amber-200 shadow-lg">
+            <strong>Anomalies Only:</strong> {anomalyPins.length.toLocaleString()} flagged sites in {statesWithAnomalies.length} states ·{' '}
+            <span className="text-slate-400">{hiddenLegitCount.toLocaleString()} legit/cleared excluded</span>
           </div>
         ) : (
           <button
@@ -163,13 +183,12 @@ export function USFraudMap({
         )}
       </div>
 
-      {/* Legend */}
+      {/* Legend (Anomalies Only) */}
       <div className="absolute bottom-4 left-3 z-20 rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 px-3 py-2 text-[11px] text-slate-200 shadow-lg flex flex-wrap items-center gap-3">
-        <span className="font-semibold text-slate-400">Anomaly Tier:</span>
+        <span className="font-semibold text-slate-400">Flagged Anomalies Only:</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600" />Critical (60+)</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500" />High (42–59)</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-yellow-500" />Elevated (24–41)</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />Low / Ruled Out</span>
       </div>
 
       <GoogleMap
@@ -189,76 +208,63 @@ export function USFraudMap({
         style={{ width: '100%', height: '100%' }}
       >
         <MapCameraController
-          selectedFacility={selectedFacility}
+          selectedFacility={selectedIsAnomaly ? selectedFacility : null}
           selectedState={selectedState}
           states={states}
         />
 
-          {/* Nationwide State Bubbles when zoomed out across the US */}
+          {/* Nationwide State Anomaly Bubbles when zoomed out across the US */}
           {showStateOverview &&
-            states.map((st) => {
-              const hasLive = st.facilityCount > 0;
-              const isTier1 = st.coverageTier === 'tier1_full';
+            statesWithAnomalies.map((st) => {
+              const counts = stateAnomalyStats.get(st.state)!;
+              const hasHighCrit = counts.highCrit > 0;
               return (
                 <AdvancedMarker
                   key={`state-${st.state}`}
                   position={{ lat: st.lat, lng: st.lng }}
-                  title={
-                    hasLive
-                      ? `${st.stateName}: ${st.facilityCount} live centers (${isTier1 ? 'Tier 1 Deep API' : 'Tier 2 Registry'}) · ${st.totalCapacity.toLocaleString()} licensed slots`
-                      : `${st.stateName}: Pending FOIA import`
-                  }
+                  title={`${st.stateName}: ${counts.total} flagged anomalies (${counts.highCrit} high/critical)`}
                   onClick={() => onSelectState(st.state)}
                 >
                   <div
                     className={`rounded-full font-bold shadow-md border transition hover:scale-110 cursor-pointer flex items-center gap-1 ${
-                      hasLive
-                        ? st.highCount + st.criticalCount > 0
-                          ? 'px-2 py-0.5 text-[11px] bg-orange-600/95 text-white border-orange-200 ring-2 ring-orange-400/40'
-                          : isTier1
-                            ? 'px-2 py-0.5 text-[11px] bg-sky-600/95 text-white border-sky-200 ring-2 ring-sky-400/40'
-                            : 'px-2 py-0.5 text-[10px] bg-teal-700/90 text-teal-50 border-teal-300/70'
-                        : 'px-1.5 py-0.5 text-[10px] bg-slate-900/75 text-slate-400 border-slate-600/60'
+                      hasHighCrit
+                        ? 'px-2 py-0.5 text-[11px] bg-orange-600/95 text-white border-orange-200 ring-2 ring-orange-400/40'
+                        : 'px-2 py-0.5 text-[10px] bg-amber-500/95 text-slate-950 border-amber-200 ring-1 ring-amber-300/40'
                     }`}
                   >
                     <span>{st.state}</span>
-                    {hasLive && (
-                      <span className="text-[9px] bg-black/30 px-1 rounded-full">
-                        {st.facilityCount}
-                      </span>
-                    )}
+                    <span className={`text-[9px] px-1 rounded-full ${hasHighCrit ? 'bg-black/30 text-white' : 'bg-black/15 text-slate-950'}`}>
+                      {counts.total}
+                    </span>
                   </div>
                 </AdvancedMarker>
               );
             })}
 
-          {/* Individual Facility Risk Pins */}
+          {/* Individual Anomaly Pins (No Legit / Low-Risk / Cleared Pins) */}
           {!showStateOverview &&
             visibleFacilities.map((fac) => {
-              const isRuledOut = fac.reviewVerdict === 'ruled_out';
-              const c = isRuledOut
-                ? { bg: '#059669', border: '#064e3b', glyph: '#ffffff' }
-                : TIER_COLORS[fac.liveTier];
+              const c = TIER_COLORS[fac.liveTier];
               const isMulti = fac.coLocatedCount >= 2;
               return (
                 <AdvancedMarker
                   key={fac.id}
                   position={{ lat: fac.lat, lng: fac.lng }}
-                  title={`${fac.name} (${fac.state}) — Cap ${fac.capacity} · Score ${fac.liveScore.toFixed(0)}${isRuledOut ? ' [Ruled Out via Google Reviews]' : ''}`}
+                  title={`${fac.name} (${fac.state}) — Cap ${fac.capacity} · Anomaly Score ${fac.liveScore.toFixed(0)}`}
                   onClick={() => onSelectFacility(fac)}
                 >
                   <Pin
                     background={c.bg}
                     borderColor={c.border}
                     glyphColor={c.glyph}
-                    glyph={isRuledOut ? '✓' : isMulti ? `${fac.coLocatedCount}+` : String(Math.round(fac.liveScore))}
+                    glyph={isMulti ? `${fac.coLocatedCount}+` : String(Math.round(fac.liveScore))}
                     scale={selectedFacility?.id === fac.id ? 1.25 : 0.95}
                   />
                 </AdvancedMarker>
               );
             })}
 
-          {selectedFacility && (
+          {selectedIsAnomaly && selectedFacility && (
             <InfoWindow
               position={{ lat: selectedFacility.lat, lng: selectedFacility.lng }}
               onCloseClick={() => onSelectFacility(null)}
@@ -269,15 +275,10 @@ export function USFraudMap({
                   {selectedFacility.address}, {selectedFacility.city}, {selectedFacility.state}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-1 text-[11px]">
-                  <span className="font-semibold">Score: {selectedFacility.liveScore.toFixed(1)}</span>
+                  <span className="font-semibold">Anomaly Score: {selectedFacility.liveScore.toFixed(1)}</span>
                   <span>·</span>
                   <span className="font-semibold">Capacity: {selectedFacility.capacity || 'N/A'} kids</span>
                 </div>
-                {selectedFacility.reviewVerdict === 'ruled_out' && (
-                  <div className="text-[11px] font-semibold text-emerald-700">
-                    ✓ Ruled Out — Corroborated by Google Reviews
-                  </div>
-                )}
                 {selectedFacility.estimatedAnnualFunding > 0 ? (
                   <div className="text-[11px] font-semibold text-emerald-700">
                     Verified Subsidy/Grant: ${Math.round(selectedFacility.estimatedAnnualFunding).toLocaleString()}/yr
