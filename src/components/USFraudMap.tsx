@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { APIProvider, Map as GoogleMap, AdvancedMarker, Pin, InfoWindow, useMap } from '@vis.gl/react-google-maps';
+import { Map as GoogleMap, AdvancedMarker, Pin, InfoWindow, useMap } from '@vis.gl/react-google-maps';
 import { Layers, Compass } from 'lucide-react';
-import type { Facility, RiskTier, StateSummary } from '../types';
+import type { Facility, ReviewVerdict, RiskTier, StateSummary } from '../types';
 
 export interface ScoredFacility extends Facility {
   liveScore: number;
   liveTier: RiskTier;
+  reviewVerdict?: ReviewVerdict | null;
 }
 
 interface USFraudMapProps {
@@ -145,7 +146,7 @@ export function USFraudMap({
 
         {showStateOverview ? (
           <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-sky-500/40 text-xs text-sky-200 shadow-lg">
-            <strong>{liveStatesCount} Live States</strong> mapped across the US · Click any highlighted state bubble to inspect centers
+            <strong>{liveStatesCount}/51 Jurisdictions</strong> mapped live nationwide · Click any state bubble to inspect
           </div>
         ) : (
           <button
@@ -168,44 +169,44 @@ export function USFraudMap({
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600" />Critical (60+)</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500" />High (42–59)</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-yellow-500" />Elevated (24–41)</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />Low (&lt;24)</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />Low / Ruled Out</span>
       </div>
 
-      <APIProvider apiKey={apiKey} language="en" region="US">
-        <GoogleMap
-          defaultCenter={US_CENTER}
-          defaultZoom={4}
-          mapId={mapId}
-          mapTypeId={mapTypeId}
-          internalUsageAttributionIds={['gmp_git_agentskills_v1']}
-          gestureHandling="greedy"
-          streetViewControl={true}
-          mapTypeControl={false}
-          fullscreenControl={false}
-          onCameraChanged={(ev) => {
-            if (typeof ev.detail.zoom === 'number') setZoom(ev.detail.zoom);
-            if (ev.detail.bounds) setBounds(ev.detail.bounds);
-          }}
-          style={{ width: '100%', height: '100%' }}
-        >
-          <MapCameraController
-            selectedFacility={selectedFacility}
-            selectedState={selectedState}
-            states={states}
-          />
+      <GoogleMap
+        defaultCenter={US_CENTER}
+        defaultZoom={4}
+        mapId={mapId}
+        mapTypeId={mapTypeId}
+        internalUsageAttributionIds={['gmp_git_agentskills_v1']}
+        gestureHandling="greedy"
+        streetViewControl={true}
+        mapTypeControl={false}
+        fullscreenControl={false}
+        onCameraChanged={(ev) => {
+          if (typeof ev.detail.zoom === 'number') setZoom(ev.detail.zoom);
+          if (ev.detail.bounds) setBounds(ev.detail.bounds);
+        }}
+        style={{ width: '100%', height: '100%' }}
+      >
+        <MapCameraController
+          selectedFacility={selectedFacility}
+          selectedState={selectedState}
+          states={states}
+        />
 
           {/* Nationwide State Bubbles when zoomed out across the US */}
           {showStateOverview &&
             states.map((st) => {
               const hasLive = st.facilityCount > 0;
+              const isTier1 = st.coverageTier === 'tier1_full';
               return (
                 <AdvancedMarker
                   key={`state-${st.state}`}
                   position={{ lat: st.lat, lng: st.lng }}
                   title={
                     hasLive
-                      ? `${st.stateName}: ${st.facilityCount} live centers · ${st.totalCapacity.toLocaleString()} licensed slots`
-                      : `${st.stateName}: Pending Tier 2/3 adapter (FOIA ready)`
+                      ? `${st.stateName}: ${st.facilityCount} live centers (${isTier1 ? 'Tier 1 Deep API' : 'Tier 2 Registry'}) · ${st.totalCapacity.toLocaleString()} licensed slots`
+                      : `${st.stateName}: Pending FOIA import`
                   }
                   onClick={() => onSelectState(st.state)}
                 >
@@ -213,14 +214,16 @@ export function USFraudMap({
                     className={`rounded-full font-bold shadow-md border transition hover:scale-110 cursor-pointer flex items-center gap-1 ${
                       hasLive
                         ? st.highCount + st.criticalCount > 0
-                          ? 'px-2.5 py-1 text-xs bg-orange-600/95 text-white border-orange-200 ring-2 ring-orange-400/40'
-                          : 'px-2.5 py-1 text-xs bg-sky-600/95 text-white border-sky-200 ring-2 ring-sky-400/40'
+                          ? 'px-2 py-0.5 text-[11px] bg-orange-600/95 text-white border-orange-200 ring-2 ring-orange-400/40'
+                          : isTier1
+                            ? 'px-2 py-0.5 text-[11px] bg-sky-600/95 text-white border-sky-200 ring-2 ring-sky-400/40'
+                            : 'px-2 py-0.5 text-[10px] bg-teal-700/90 text-teal-50 border-teal-300/70'
                         : 'px-1.5 py-0.5 text-[10px] bg-slate-900/75 text-slate-400 border-slate-600/60'
                     }`}
                   >
                     <span>{st.state}</span>
                     {hasLive && (
-                      <span className="text-[10px] bg-black/30 px-1.5 rounded-full">
+                      <span className="text-[9px] bg-black/30 px-1 rounded-full">
                         {st.facilityCount}
                       </span>
                     )}
@@ -232,20 +235,23 @@ export function USFraudMap({
           {/* Individual Facility Risk Pins */}
           {!showStateOverview &&
             visibleFacilities.map((fac) => {
-              const c = TIER_COLORS[fac.liveTier];
+              const isRuledOut = fac.reviewVerdict === 'ruled_out';
+              const c = isRuledOut
+                ? { bg: '#059669', border: '#064e3b', glyph: '#ffffff' }
+                : TIER_COLORS[fac.liveTier];
               const isMulti = fac.coLocatedCount >= 2;
               return (
                 <AdvancedMarker
                   key={fac.id}
                   position={{ lat: fac.lat, lng: fac.lng }}
-                  title={`${fac.name} (${fac.state}) — Cap ${fac.capacity} · Score ${fac.liveScore.toFixed(0)}`}
+                  title={`${fac.name} (${fac.state}) — Cap ${fac.capacity} · Score ${fac.liveScore.toFixed(0)}${isRuledOut ? ' [Ruled Out via Google Reviews]' : ''}`}
                   onClick={() => onSelectFacility(fac)}
                 >
                   <Pin
                     background={c.bg}
                     borderColor={c.border}
                     glyphColor={c.glyph}
-                    glyph={isMulti ? `${fac.coLocatedCount}+` : String(Math.round(fac.liveScore))}
+                    glyph={isRuledOut ? '✓' : isMulti ? `${fac.coLocatedCount}+` : String(Math.round(fac.liveScore))}
                     scale={selectedFacility?.id === fac.id ? 1.25 : 0.95}
                   />
                 </AdvancedMarker>
@@ -267,9 +273,14 @@ export function USFraudMap({
                   <span>·</span>
                   <span className="font-semibold">Capacity: {selectedFacility.capacity || 'N/A'} kids</span>
                 </div>
+                {selectedFacility.reviewVerdict === 'ruled_out' && (
+                  <div className="text-[11px] font-semibold text-emerald-700">
+                    ✓ Ruled Out — Corroborated by Google Reviews
+                  </div>
+                )}
                 {selectedFacility.estimatedAnnualFunding > 0 ? (
                   <div className="text-[11px] font-semibold text-emerald-700">
-                    Verified Grant: ${Math.round(selectedFacility.estimatedAnnualFunding).toLocaleString()}/yr
+                    Verified Subsidy/Grant: ${Math.round(selectedFacility.estimatedAnnualFunding).toLocaleString()}/yr
                   </div>
                 ) : selectedFacility.estimatedSubsidyExposure && selectedFacility.estimatedSubsidyExposure > 0 ? (
                   <div className="text-[11px] text-sky-700">
@@ -279,8 +290,7 @@ export function USFraudMap({
               </div>
             </InfoWindow>
           )}
-        </GoogleMap>
-      </APIProvider>
+      </GoogleMap>
     </div>
   );
 }

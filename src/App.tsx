@@ -1,15 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
+import { APIProvider } from '@vis.gl/react-google-maps';
 import { Loader2 } from 'lucide-react';
 import { auth, db, handleFirestoreError, OperationType, signInWithGoogle, signOutUser } from './firebase';
 import {
   DEFAULT_PILLAR_WEIGHTS,
   recomputeScore,
   tierForScore,
+  type AuditReview,
   type Facility,
   type FilterState,
   type PillarWeights,
+  type ReviewVerdict,
   type StateSummary,
 } from './types';
 import { HeaderBar } from './components/HeaderBar';
@@ -18,9 +21,22 @@ import { USFraudMap, type ScoredFacility } from './components/USFraudMap';
 import { FacilityDossier } from './components/FacilityDossier';
 import { StateCoverageModal } from './components/StateCoverageModal';
 
+function parseVerdictFromAudit(audit: AuditReview): ReviewVerdict | null {
+  const n = audit.notes || '';
+  if (n.includes('[Google Reviews Verified') || audit.status === 'cleared') {
+    return 'ruled_out';
+  }
+  if (n.includes('[Google Reviews Flag')) {
+    return 'flagged_no_reviews';
+  }
+  return null;
+}
+
 export default function App() {
+  const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [states, setStates] = useState<StateSummary[]>([]);
+  const [reviewVerdicts, setReviewVerdicts] = useState<Record<string, ReviewVerdict>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -43,6 +59,7 @@ export default function App() {
     onlyNoWebsite: false,
     onlySharedPhone: false,
     onlyAiAssessed: false,
+    hideRuledOut: false,
     riskTiers: { critical: true, high: true, elevated: true, low: true },
   });
 
@@ -61,14 +78,34 @@ export default function App() {
     setLoading(true);
     setLoadError(null);
     try {
-      const [facSnap, stateSnap] = await Promise.all([
+      const [facSnap, stateSnap, pubAuditsSnap] = await Promise.all([
         getDocs(collection(db, 'facilities')),
         getDocs(collection(db, 'stateStats')),
+        getDocs(query(collection(db, 'audits'), where('isPublic', '==', true))).catch(() => null),
       ]);
       const facList = facSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Facility, 'id'>) }));
       const stateList = stateSnap.docs.map((d) => d.data() as StateSummary);
       setFacilities(facList);
       setStates(stateList);
+
+      if (pubAuditsSnap) {
+        const verdicts: Record<string, { verdict: ReviewVerdict; updatedAt: string }> = {};
+        pubAuditsSnap.docs.forEach((d) => {
+          const a = d.data() as AuditReview;
+          const v = parseVerdictFromAudit(a);
+          if (v && a.facilityId) {
+            const prev = verdicts[a.facilityId];
+            if (!prev || (a.updatedAt || '') > prev.updatedAt) {
+              verdicts[a.facilityId] = { verdict: v, updatedAt: a.updatedAt || '' };
+            }
+          }
+        });
+        const flat: Record<string, ReviewVerdict> = {};
+        Object.entries(verdicts).forEach(([k, val]) => {
+          flat[k] = val.verdict;
+        });
+        setReviewVerdicts(flat);
+      }
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.LIST, 'facilities');
@@ -94,21 +131,35 @@ export default function App() {
     return null;
   }, []);
 
+  const handleReviewVerdictChange = useCallback((facilityId: string, verdict: ReviewVerdict) => {
+    setReviewVerdicts((prev) => ({ ...prev, [facilityId]: verdict }));
+  }, []);
+
   const scoredFacilities: ScoredFacility[] = useMemo(() => {
     return facilities.map((fac) => {
-      const liveScore = recomputeScore(fac.pillarScores, weights);
+      const baseScore = recomputeScore(fac.pillarScores, weights);
+      const verdict = reviewVerdicts[fac.id] || null;
+      // Google Reviews rule-out drops composite priority by 25 pts (clamped >= 0); zero-review flag boosts +10 pts
+      const adjusted =
+        verdict === 'ruled_out'
+          ? Math.max(0, Math.round((baseScore - 25) * 10) / 10)
+          : verdict === 'flagged_no_reviews'
+            ? Math.min(100, Math.round((baseScore + 10) * 10) / 10)
+            : baseScore;
       return {
         ...fac,
-        liveScore,
-        liveTier: tierForScore(liveScore),
+        liveScore: adjusted,
+        liveTier: verdict === 'ruled_out' ? 'low' : tierForScore(adjusted),
+        reviewVerdict: verdict,
       };
     });
-  }, [facilities, weights]);
+  }, [facilities, weights, reviewVerdicts]);
 
   const filteredFacilities = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
     const list = scoredFacilities.filter((fac) => {
       if (filters.state !== 'ALL' && fac.state !== filters.state) return false;
+      if (filters.hideRuledOut && fac.reviewVerdict === 'ruled_out') return false;
       if (!filters.riskTiers[fac.liveTier]) return false;
       if (fac.liveScore < filters.minScore) return false;
       if (filters.onlySubsidy && !fac.acceptsSubsidy) return false;
@@ -171,7 +222,7 @@ export default function App() {
       'id', 'state', 'name', 'licenseNumber', 'address', 'city', 'zipCode', 'capacity',
       'capacityBreakdown', 'acceptsSubsidy', 'verifiedAnnualFunding', 'verifiedTotalFunding',
       'estimatedSubsidyExposure', 'violationCount', 'coLocatedCount', 'sharedPhoneCount',
-      'phone', 'website', 'anomalyScore', 'riskTier', 'sourceName', 'sourceUrl',
+      'phone', 'website', 'anomalyScore', 'riskTier', 'googleReviewsVerdict', 'sourceName', 'sourceUrl',
     ];
     const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = filteredFacilities.map((f) =>
@@ -180,7 +231,7 @@ export default function App() {
         f.capacityBreakdown || '', f.acceptsSubsidy, f.estimatedAnnualFunding,
         f.verifiedTotalFunding || 0, f.estimatedSubsidyExposure || 0, f.violationCount,
         f.coLocatedCount, f.sharedPhoneCount, f.phone, f.website, f.liveScore, f.liveTier,
-        f.sourceName, f.sourceUrl,
+        f.reviewVerdict || '', f.sourceName, f.sourceUrl,
       ]
         .map(escape)
         .join(',')
@@ -193,6 +244,53 @@ export default function App() {
     a.click();
     URL.revokeObjectURL(url);
   }
+
+  const mainContent = (
+    <main className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+      <FilterSidebar
+        filters={filters}
+        weights={weights}
+        states={states}
+        facilities={filteredFacilities}
+        totalFacilityCount={facilities.length}
+        selectedId={selectedId}
+        onFiltersChange={setFilters}
+        onWeightsChange={setWeights}
+        onSelectFacility={(fac) => setSelectedId(fac.id)}
+        onSelectState={handleSelectState}
+      />
+
+      <div className="flex-1 relative min-h-[380px] h-full">
+        {loading ? (
+          <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-slate-400">
+            <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
+            <span className="text-xs">Loading nationwide 50-state public childcare records...</span>
+          </div>
+        ) : (
+          <USFraudMap
+            facilities={filteredFacilities}
+            states={states}
+            selectedState={filters.state}
+            selectedFacility={selectedFacility}
+            onSelectFacility={(fac) => setSelectedId(fac ? fac.id : null)}
+            onSelectState={handleSelectState}
+          />
+        )}
+      </div>
+
+      {selectedFacility && (
+        <FacilityDossier
+          facility={selectedFacility}
+          allFacilities={scoredFacilities}
+          user={user}
+          onClose={() => setSelectedId(null)}
+          onSelectFacility={(fac) => setSelectedId(fac.id)}
+          onRequireSignIn={handleSignIn}
+          onReviewVerdictChange={handleReviewVerdictChange}
+        />
+      )}
+    </main>
+  );
 
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
@@ -222,49 +320,13 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
-        <FilterSidebar
-          filters={filters}
-          weights={weights}
-          states={states}
-          facilities={filteredFacilities}
-          totalFacilityCount={facilities.length}
-          selectedId={selectedId}
-          onFiltersChange={setFilters}
-          onWeightsChange={setWeights}
-          onSelectFacility={(fac) => setSelectedId(fac.id)}
-          onSelectState={handleSelectState}
-        />
-
-        <div className="flex-1 relative min-h-[380px] h-full">
-          {loading ? (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-slate-400">
-              <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
-              <span className="text-xs">Loading nationwide public childcare records...</span>
-            </div>
-          ) : (
-            <USFraudMap
-              facilities={filteredFacilities}
-              states={states}
-              selectedState={filters.state}
-              selectedFacility={selectedFacility}
-              onSelectFacility={(fac) => setSelectedId(fac ? fac.id : null)}
-              onSelectState={handleSelectState}
-            />
-          )}
-        </div>
-
-        {selectedFacility && (
-          <FacilityDossier
-            facility={selectedFacility}
-            allFacilities={scoredFacilities}
-            user={user}
-            onClose={() => setSelectedId(null)}
-            onSelectFacility={(fac) => setSelectedId(fac.id)}
-            onRequireSignIn={handleSignIn}
-          />
-        )}
-      </main>
+      {mapsApiKey ? (
+        <APIProvider apiKey={mapsApiKey} language="en" region="US">
+          {mainContent}
+        </APIProvider>
+      ) : (
+        mainContent
+      )}
 
       {showCoverage && (
         <StateCoverageModal

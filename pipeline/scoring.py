@@ -316,12 +316,13 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
         # --- Pillar 5: Digital & Operational Footprint (0..100) ---
         p5 = 0.0
-        website = (fac.get("website") or "").strip()
-        has_website = bool(website and website.lower() not in {"n/a", "none", "null"})
+        raw_website = (fac.get("website") or "").strip()
+        website = "" if raw_website.lower() in {"n/a", "none", "null", "not available", "unknown", "na"} else raw_website
+        has_website = bool(website)
         has_phone = bool(fac["_normPhone"])
         if not has_website:
             p5 += 45.0
-            signals.append({"pillar": "digital", "severity": "info", "label": "No website listed in state record (run Live Web & IRS Validation in dossier)"})
+            signals.append({"pillar": "digital", "severity": "info", "label": "No website listed in state record (verify Google Reviews & Live Web in dossier)"})
         if not has_phone:
             p5 += 45.0
             signals.append({"pillar": "digital", "severity": "high", "label": "Missing or invalid 10-digit contact phone number"})
@@ -427,6 +428,8 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "sourceUrl": str(fac.get("sourceUrl") or "")[:400],
             "updatedAt": now_iso,
         }
+        if fac.get("aiAssessment"):
+            clean_record["aiAssessment"] = fac["aiAssessment"]
         scored.append(clean_record)
 
     return scored
@@ -453,9 +456,19 @@ def build_state_summaries(scored_facilities: list[dict[str, Any]]) -> list[dict[
         total_funding = round(sum(float(x.get("estimatedAnnualFunding") or 0) for x in items), 2)
         total_exposure = round(sum(float(x.get("estimatedSubsidyExposure") or 0) for x in items), 2)
 
+        tiers_present = {x.get("coverageTier") for x in items}
+        if "tier1_full" in tiers_present:
+            cov_tier = "tier1_full"
+        elif "tier2_licensing" in tiers_present:
+            cov_tier = "tier2_licensing"
+        elif items:
+            cov_tier = "tier3_baseline"
+        else:
+            cov_tier = "pending"
+
         summaries.append({
             **meta,
-            "coverageTier": meta["coverageTier"] if items else "pending",
+            "coverageTier": cov_tier,
             "facilityCount": len(items),
             "criticalCount": crit,
             "highCount": high,

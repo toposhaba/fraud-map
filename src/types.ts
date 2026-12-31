@@ -143,6 +143,8 @@ export interface PillarWeights {
   crosscheck: number;
 }
 
+export type ReviewVerdict = 'ruled_out' | 'flagged_no_reviews';
+
 export interface FilterState {
   state: string;
   search: string;
@@ -154,6 +156,7 @@ export interface FilterState {
   onlyNoWebsite: boolean;
   onlySharedPhone: boolean;
   onlyAiAssessed: boolean;
+  hideRuledOut: boolean;
   riskTiers: Record<RiskTier, boolean>;
 }
 

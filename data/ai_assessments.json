@@ -1,0 +1,162 @@
+{
+  "TX-1425605": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "escalated",
+    "confidence": "high",
+    "reasoning": "Satellite shows a light-industrial metal warehouse park surrounded by commercial yards and trucks. Street View shows a corrugated metal warehouse building behind a chain-link security gate with pickup trucks and no visible outdoor playground or daycare signage despite 132 licensed capacity.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "DE-372915": {
+    "playgroundVisible": "yes",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "escalated",
+    "confidence": "medium",
+    "reasoning": "Located across from commercial truck/trailer yards on Lambson Ln; the parcel includes an institutional building with a fenced playground to the southeast, but Street View shows small residential cottages with no visible daycare signage. Escalate due to co-location with another licensed center at 19 Lambson Ln and high citation volume.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "TX-97587": {
+    "playgroundVisible": "park_nearby",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "high",
+    "reasoning": "Satellite shows a large institutional community center building with a fenced courtyard directly across the street from a public park with ballfields. Signage is not readable from the Street View angle; keep for compliance follow-up due to recorded deficiencies.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "TX-1356903": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "escalated",
+    "confidence": "high",
+    "reasoning": "Satellite and Street View show a large steel-frame indoor sports/warehouse complex (Amarillo Netplex) fronted by an unpaved dirt/gravel lot and pipe fencing. No outdoor childcare playground equipment or daycare signage is visible for 140 licensed slots.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "TX-1236485": {
+    "playgroundVisible": "yes",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "high",
+    "reasoning": "Satellite shows a purpose-built brick institutional/school building with a paved drop-off loop and a fenced outdoor play courtyard behind the facility. Building appearance is consistent with a 250-child academy; retain for compliance review due to cited deficiencies.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "TX-761128": {
+    "playgroundVisible": "unknown",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "low",
+    "reasoning": "Geocoded pin lands on the Yorktown Blvd roadway near a church campus and residential subdivision; the Street View panorama faces down the road rather than the building entrance. Pan interactively in Street View/Satellite to inspect the facility.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "DE-109237": {
+    "playgroundVisible": "yes",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Co-located on the 19 Lambson Ln corridor adjacent to commercial truck yards. Street View shows an older unmarked brick building, while the adjacent campus parcel shows a fenced play yard; verify exact building occupancy and shared-address records.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "DE-29078": {
+    "playgroundVisible": "yes",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "high",
+    "reasoning": "Satellite clearly shows a large brick community/school campus surrounded by green fields and a prominent fenced outdoor playground with play structures directly adjacent to the building. Physical setup matches a 200-child center; review recorded citations separately.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "DE-552340": {
+    "playgroundVisible": "park_nearby",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Satellite shows a residential intersection with a public basketball court and park area ~100m to the northwest. Street View captures the intersection rather than the facility entrance; pan interactively to confirm signage.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "MA-P-170196": {
+    "playgroundVisible": "yes",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Satellite clearly shows a large YMCA recreational campus featuring an outdoor pool, athletic fields, shaded pavilions, and extensive parking. Physical infrastructure strongly corroborates the 332-child licensed capacity and verified C3 grant size (likely benign high-volume site).",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "WA-966210": {
+    "playgroundVisible": "yes",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Satellite shows a dedicated single-story school campus with an enclosed central courtyard playground, play equipment, and yellow school buses parked on site. Street View confirms a classic brick school building consistent with 194 licensed slots.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "WA-1234176": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Satellite and Street View at the pin show a residential/mixed-use apartment complex ('CityScape Bellevue' sign) with no visible outdoor playground or daycare signage for 172 licensed slots. Verify whether the Suite 1221 corporate campus location is offset from this pin.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "MA-P-254265": {
+    "playgroundVisible": "yes",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Satellite shows an urban multi-story institutional center with a dedicated enclosed courtyard play area, and Street View clearly shows children's classroom displays and cubbies inside the large ground-floor windows. Visual evidence strongly corroborates an active urban early-education center.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "PA-CER-00249464": {
+    "playgroundVisible": "unknown",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Satellite shows a large school-style institutional building with a curved drop-off driveway and open green lawn, consistent with a 134-child center. No Google Street View panorama is available on this street and fenced playground equipment is not clearly visible from overhead.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "CO-107264": {
+    "playgroundVisible": "yes",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Satellite and Street View show a large public-school-style early childhood education complex with dedicated parking, drop-off lanes, and fenced outdoor play yards on the northeast wing\u2014consistent with 358 licensed capacity.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "NY-841085": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "high",
+    "reasoning": "Satellite and Street View show a commercial retail shopping plaza parking lot with a commercial leasing sign at the street entrance and no visible fenced outdoor playground at the pin despite 156 licensed slots (Suite 18A). Verify interior suite and rear play area.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2026-12-31T19:30:14Z"
+  }
+}

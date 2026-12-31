@@ -23,11 +23,13 @@ import {
 import { addDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import type { AiVisualAssessment, AuditReview, Facility, RiskTier } from '../types';
+import type { AiVisualAssessment, AuditReview, Facility, ReviewVerdict, RiskTier } from '../types';
+import { GoogleReviewsPanel, type GoogleReviewVerdictAction } from './GoogleReviewsPanel';
 
 interface ScoredFacility extends Facility {
   liveScore: number;
   liveTier: RiskTier;
+  reviewVerdict?: ReviewVerdict | null;
 }
 
 interface FacilityDossierProps {
@@ -37,6 +39,7 @@ interface FacilityDossierProps {
   onClose: () => void;
   onSelectFacility: (facility: ScoredFacility) => void;
   onRequireSignIn: () => Promise<User | null>;
+  onReviewVerdictChange: (facilityId: string, verdict: ReviewVerdict) => void;
 }
 
 interface DigitalProbeResult {
@@ -114,6 +117,7 @@ export function FacilityDossier({
   onClose,
   onSelectFacility,
   onRequireSignIn,
+  onReviewVerdictChange,
 }: FacilityDossierProps) {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
   const [imageryTab, setImageryTab] = useState<'split' | 'satellite' | 'streetview'>('split');
@@ -331,6 +335,69 @@ export function FacilityDossier({
     }
   }
 
+  async function handleGoogleReviewVerdict(action: GoogleReviewVerdictAction) {
+    setSaveMessage(null);
+    const isRuleOut = action.verdict === 'ruled_out';
+    const ratingBit = action.observedRating ? `${action.observedRating}★` : 'verified rating';
+    const countBit = action.observedReviewCount ? `${action.observedReviewCount} reviews` : isRuleOut ? 'active parent reviews' : '0 reviews / mismatch';
+    const tag = isRuleOut
+      ? `[Google Reviews Verified: ${ratingBit}, ${countBit} — Ruled Out]`
+      : `[Google Reviews Flag: ${ratingBit}, ${countBit} — Needs Investigation]`;
+
+    // Immediately reflect on map & sidebar even before saving
+    onReviewVerdictChange(facility.id, action.verdict);
+    setStatus(isRuleOut ? 'cleared' : 'escalated');
+    if (isRuleOut) {
+      if (buildingLooksLikeDaycare === 'unknown') setBuildingLooksLikeDaycare('yes');
+      if (signageMatches === 'unknown') setSignageMatches('yes');
+    }
+    setNotes((prev) => (prev.includes('[Google Reviews') ? tag : prev ? `${tag} ${prev}` : tag));
+
+    if (!user) {
+      setSaveMessage(
+        isRuleOut
+          ? 'Ruled out in this session. Sign in with Google to save this ruling permanently.'
+          : 'Flagged in this session. Sign in with Google to save this flag permanently.'
+      );
+      return;
+    }
+
+    setSaving(true);
+    const nowIso = new Date().toISOString();
+    const payload: AuditReview = {
+      ownerId: user.uid,
+      reviewerLabel: (user.displayName || 'Verified Analyst').slice(0, 80),
+      facilityId: facility.id,
+      facilityName: facility.name.slice(0, 240),
+      state: facility.state,
+      status: isRuleOut ? 'cleared' : 'escalated',
+      isPublic: true,
+      playgroundVisible,
+      signageMatches: isRuleOut && signageMatches === 'unknown' ? 'yes' : signageMatches,
+      buildingLooksLikeDaycare: isRuleOut && buildingLooksLikeDaycare === 'unknown' ? 'yes' : buildingLooksLikeDaycare,
+      websiteVerified,
+      phoneVerified,
+      notes: tag.slice(0, 2000),
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    try {
+      const docRef = await addDoc(collection(db, 'audits'), payload);
+      setExistingReviews((prev) => [{ id: docRef.id, ...payload }, ...prev]);
+      setSaveMessage(
+        isRuleOut
+          ? 'Ruled out via Google Reviews and saved to public audit log.'
+          : 'Zero-review / mismatch flag saved to public audit log.'
+      );
+    } catch (err) {
+      console.warn('Could not persist Google Review verdict:', err);
+      setSaveMessage('Applied locally (sign in again if persistence failed).');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const satEmbedUrl = apiKey
     ? `https://www.google.com/maps/embed/v1/view?key=${encodeURIComponent(apiKey)}&center=${facility.lat},${facility.lng}&zoom=19&maptype=satellite`
     : '';
@@ -436,6 +503,14 @@ export function FacilityDossier({
             capacity exposure. Always verify directly against cited government records below.
           </span>
         </div>
+
+        {/* Live Google Reviews & Legitimacy Rule-Out (Places UI Kit) */}
+        <GoogleReviewsPanel
+          facility={facility}
+          currentVerdict={facility.reviewVerdict || null}
+          savingVerdict={saving}
+          onApplyVerdict={handleGoogleReviewVerdict}
+        />
 
         {/* Live Federal Cross-Validation: IRS 990 + USAspending + CMS NPPES Medicaid/Autism */}
         <div className="rounded-xl bg-slate-900 border border-sky-500/30 p-3.5 space-y-3">

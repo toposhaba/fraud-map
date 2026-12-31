@@ -11,12 +11,14 @@ import {
   Users,
   ArrowUpDown,
   Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   DEFAULT_PILLAR_WEIGHTS,
   type Facility,
   type FilterState,
   type PillarWeights,
+  type ReviewVerdict,
   type RiskTier,
   type SortMode,
   type StateSummary,
@@ -25,6 +27,7 @@ import {
 interface ScoredFacility extends Facility {
   liveScore: number;
   liveTier: RiskTier;
+  reviewVerdict?: ReviewVerdict | null;
 }
 
 interface FilterSidebarProps {
@@ -76,24 +79,29 @@ export function FilterSidebar({
 }: FilterSidebarProps) {
   const [showWeights, setShowWeights] = useState(false);
 
-  const liveStates = states
-    .filter((s) => s.facilityCount > 0)
+  const liveStatesCount = states.filter((s) => s.facilityCount > 0).length;
+  // Show Tier-1 Deep API states + MN (Minneapolis calibration) as 1-click quick chips; all 51 in dropdown + map
+  const quickStates = states
+    .filter((s) => s.facilityCount > 0 && (s.coverageTier === 'tier1_full' || s.state === 'MN' || s.state === filters.state))
     .sort((a, b) => b.facilityCount - a.facilityCount || a.state.localeCompare(b.state));
 
   const sortedStates = [...states].sort((a, b) => {
-    if (b.facilityCount !== a.facilityCount) return b.facilityCount - a.facilityCount;
+    if (a.coverageTier !== b.coverageTier) {
+      const rank = { tier1_full: 0, tier2_licensing: 1, tier3_baseline: 2, pending: 3 };
+      return rank[a.coverageTier] - rank[b.coverageTier];
+    }
     return a.stateName.localeCompare(b.stateName);
   });
 
   return (
     <aside className="w-full lg:w-[375px] xl:w-[405px] flex-shrink-0 border-r border-slate-800 bg-slate-900/95 flex flex-col h-full overflow-hidden">
       {/* Controls Header */}
-      <div className="p-3.5 border-b border-slate-800 space-y-2.5 overflow-y-auto max-h-[56%] flex-shrink-0">
-        {/* 1-Click Live States Quick Chips */}
+      <div className="p-3.5 border-b border-slate-800 space-y-2.5 overflow-y-auto max-h-[58%] flex-shrink-0">
+        {/* 1-Click Quick State Chips (All 51 live via dropdown or map bubbles) */}
         <div>
           <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            <span>Live Tier-1 States ({liveStates.length})</span>
-            <span className="text-[10px] font-normal text-slate-500">51 tracked nationwide</span>
+            <span>All {liveStatesCount}/51 Live · Priority States</span>
+            <span className="text-[10px] font-normal text-emerald-400">50 States + DC Active</span>
           </div>
           <div className="flex flex-wrap gap-1">
             <button
@@ -107,12 +115,12 @@ export function FilterSidebar({
             >
               All US ({totalFacilityCount})
             </button>
-            {liveStates.map((st) => (
+            {quickStates.map((st) => (
               <button
                 key={st.state}
                 type="button"
                 onClick={() => onSelectState(st.state)}
-                title={`${st.stateName}: ${st.facilityCount} live centers (${st.dataDifficulty})`}
+                title={`${st.stateName}: ${st.facilityCount} live centers`}
                 className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
                   filters.state === st.state
                     ? 'bg-sky-600 text-white border-sky-400'
@@ -273,6 +281,19 @@ export function FilterSidebar({
             <Sparkles className="w-3.5 h-3.5 flex-shrink-0 text-indigo-400" />
             <span className="truncate">AI Visual Done</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => onFiltersChange({ ...filters, hideRuledOut: !filters.hideRuledOut })}
+            className={`col-span-2 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
+              filters.hideRuledOut
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-semibold'
+                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0 text-emerald-400" />
+            <span>{filters.hideRuledOut ? 'Hiding Ruled-Out (Google Reviews)' : 'Hide Ruled-Out (Google Reviews)'}</span>
+          </button>
         </div>
 
         {/* Live Scoring Weight Sliders */}
@@ -396,6 +417,17 @@ export function FilterSidebar({
                   {fac.coLocatedCount >= 2 && (
                     <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">
                       {fac.coLocatedCount} at 1 addr
+                    </span>
+                  )}
+                  {fac.reviewVerdict === 'ruled_out' && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 font-semibold">
+                      <ShieldCheck className="w-2.5 h-2.5" />
+                      Ruled Out (Reviews)
+                    </span>
+                  )}
+                  {fac.reviewVerdict === 'flagged_no_reviews' && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-400/50 font-semibold">
+                      0 Reviews Flag
                     </span>
                   )}
                   {fac.aiAssessment && (
