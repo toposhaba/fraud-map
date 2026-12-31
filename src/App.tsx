@@ -35,6 +35,7 @@ export default function App() {
   const [filters, setFilters] = useState<FilterState>({
     state: 'ALL',
     search: '',
+    sortBy: 'score',
     minScore: 0,
     onlySubsidy: false,
     onlyMultiAddress: false,
@@ -92,23 +93,20 @@ export default function App() {
     return null;
   }, []);
 
-  // Dynamically re-score all facilities whenever the analyst tunes pillar weights
   const scoredFacilities: ScoredFacility[] = useMemo(() => {
-    return facilities
-      .map((fac) => {
-        const liveScore = recomputeScore(fac.pillarScores, weights);
-        return {
-          ...fac,
-          liveScore,
-          liveTier: tierForScore(liveScore),
-        };
-      })
-      .sort((a, b) => b.liveScore - a.liveScore);
+    return facilities.map((fac) => {
+      const liveScore = recomputeScore(fac.pillarScores, weights);
+      return {
+        ...fac,
+        liveScore,
+        liveTier: tierForScore(liveScore),
+      };
+    });
   }, [facilities, weights]);
 
   const filteredFacilities = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
-    return scoredFacilities.filter((fac) => {
+    const list = scoredFacilities.filter((fac) => {
       if (filters.state !== 'ALL' && fac.state !== filters.state) return false;
       if (!filters.riskTiers[fac.liveTier]) return false;
       if (fac.liveScore < filters.minScore) return false;
@@ -122,6 +120,22 @@ export default function App() {
         if (!hay.includes(q)) return false;
       }
       return true;
+    });
+
+    return list.sort((a, b) => {
+      if (filters.sortBy === 'verifiedFunding') {
+        return (b.estimatedAnnualFunding || 0) - (a.estimatedAnnualFunding || 0) || b.liveScore - a.liveScore;
+      }
+      if (filters.sortBy === 'subsidyExposure') {
+        return (b.estimatedSubsidyExposure || 0) - (a.estimatedSubsidyExposure || 0) || b.liveScore - a.liveScore;
+      }
+      if (filters.sortBy === 'capacity') {
+        return (b.capacity || 0) - (a.capacity || 0) || b.liveScore - a.liveScore;
+      }
+      if (filters.sortBy === 'violations') {
+        return (b.violationCount || 0) - (a.violationCount || 0) || b.liveScore - a.liveScore;
+      }
+      return b.liveScore - a.liveScore || (b.estimatedAnnualFunding || 0) - (a.estimatedAnnualFunding || 0);
     });
   }, [scoredFacilities, filters]);
 
@@ -153,15 +167,18 @@ export default function App() {
   function handleExportCsv() {
     const headers = [
       'id', 'state', 'name', 'licenseNumber', 'address', 'city', 'zipCode', 'capacity',
-      'acceptsSubsidy', 'estimatedAnnualFunding', 'violationCount', 'coLocatedCount',
-      'sharedPhoneCount', 'phone', 'website', 'anomalyScore', 'riskTier', 'sourceName',
+      'capacityBreakdown', 'acceptsSubsidy', 'verifiedAnnualFunding', 'verifiedTotalFunding',
+      'estimatedSubsidyExposure', 'violationCount', 'coLocatedCount', 'sharedPhoneCount',
+      'phone', 'website', 'anomalyScore', 'riskTier', 'sourceName', 'sourceUrl',
     ];
     const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = filteredFacilities.map((f) =>
       [
         f.id, f.state, f.name, f.licenseNumber, f.address, f.city, f.zipCode, f.capacity,
-        f.acceptsSubsidy, f.estimatedAnnualFunding, f.violationCount, f.coLocatedCount,
-        f.sharedPhoneCount, f.phone, f.website, f.liveScore, f.liveTier, f.sourceName,
+        f.capacityBreakdown || '', f.acceptsSubsidy, f.estimatedAnnualFunding,
+        f.verifiedTotalFunding || 0, f.estimatedSubsidyExposure || 0, f.violationCount,
+        f.coLocatedCount, f.sharedPhoneCount, f.phone, f.website, f.liveScore, f.liveTier,
+        f.sourceName, f.sourceUrl,
       ]
         .map(escape)
         .join(',')
@@ -209,6 +226,7 @@ export default function App() {
           weights={weights}
           states={states}
           facilities={filteredFacilities}
+          totalFacilityCount={facilities.length}
           selectedId={selectedId}
           onFiltersChange={setFilters}
           onWeightsChange={setWeights}

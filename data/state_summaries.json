@@ -5,22 +5,25 @@
     "lat": 42.4072,
     "lng": -71.3824,
     "coverageTier": "tier1_full",
-    "dataDifficulty": "Tier 1 \u2014 Open API + Actual Grant Dollars",
+    "dataDifficulty": "Tier 1 \u2014 Open API + Actual C3 Grant Dollars",
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://educationtocareer.data.mass.gov/resource/dn4d-tjbb.json",
+    "avgAnnualCcdfPerSlot": 15600,
+    "portalUrl": "https://childcare.mass.gov/",
+    "sosUrl": "https://corp.sec.state.ma.us/corpweb/CorpSearch/CorpSearch.aspx",
     "foiaStatute": "MA Public Records Law (M.G.L. c. 66, \u00a7 10)",
     "facilityCount": 75,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 74,
-    "lowCount": 1,
-    "avgScore": 29.4,
+    "elevatedCount": 75,
+    "lowCount": 0,
+    "avgScore": 34.6,
     "multiAddressClusters": 0,
-    "totalCapacity": 28025,
-    "totalVerifiedFunding": 62296070.96,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalCapacity": 25673,
+    "totalVerifiedFunding": 42102060.0,
+    "totalSubsidyExposure": 400498800.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "DE",
@@ -32,18 +35,21 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.delaware.gov/resource/iuzd-3dbt.json",
+    "avgAnnualCcdfPerSlot": 11200,
+    "portalUrl": "https://stage-occl.doe.k12.de.us/providers",
+    "sosUrl": "https://icis.corp.delaware.gov/ecorp/entitysearch/namesearch.aspx",
     "foiaStatute": "Delaware FOIA (29 Del. C. Ch. 100)",
     "facilityCount": 75,
     "criticalCount": 0,
-    "highCount": 5,
-    "elevatedCount": 46,
-    "lowCount": 24,
-    "avgScore": 30.4,
+    "highCount": 26,
+    "elevatedCount": 42,
+    "lowCount": 7,
+    "avgScore": 37.4,
     "multiAddressClusters": 1,
-    "totalCapacity": 9901,
+    "totalCapacity": 9867,
     "totalVerifiedFunding": 0.0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 100262400.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "TX",
@@ -55,18 +61,21 @@
     "minIndoorSqFtPerChild": 30,
     "minOutdoorSqFtPerChild": 80,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.texas.gov/resource/bc5r-88dy.json",
+    "avgAnnualCcdfPerSlot": 8600,
+    "portalUrl": "https://childcare.hhs.texas.gov/Public/ChildCareSearch",
+    "sosUrl": "https://mycpa.cpa.state.tx.us/coa/",
     "foiaStatute": "Texas Public Information Act (Tex. Gov't Code Ch. 552)",
     "facilityCount": 68,
     "criticalCount": 0,
-    "highCount": 20,
-    "elevatedCount": 48,
+    "highCount": 41,
+    "elevatedCount": 27,
     "lowCount": 0,
-    "avgScore": 42.9,
+    "avgScore": 42.4,
     "multiAddressClusters": 0,
     "totalCapacity": 11133,
     "totalVerifiedFunding": 0.0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 95743800.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "PA",
@@ -78,18 +87,21 @@
     "minIndoorSqFtPerChild": 40,
     "minOutdoorSqFtPerChild": 65,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.pa.gov/resource/ajn5-kaxt.json",
+    "avgAnnualCcdfPerSlot": 11400,
+    "portalUrl": "https://www.compass.state.pa.us/compass.web/providersearch/home",
+    "sosUrl": "https://file.dos.pa.gov/search/business",
     "foiaStatute": "PA Right-to-Know Law (65 P.S. \u00a7 67.101)",
     "facilityCount": 75,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 6,
-    "lowCount": 69,
-    "avgScore": 16.4,
+    "elevatedCount": 12,
+    "lowCount": 63,
+    "avgScore": 21.8,
     "multiAddressClusters": 0,
-    "totalCapacity": 5750,
+    "totalCapacity": 10630,
     "totalVerifiedFunding": 0.0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 121182000.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "NY",
@@ -101,41 +113,73 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.ny.gov/resource/cb42-qumz.json",
+    "avgAnnualCcdfPerSlot": 14400,
+    "portalUrl": "https://ocfs.ny.gov/programs/childcare/looking/",
+    "sosUrl": "https://apps.dos.ny.gov/publicInquiry/",
     "foiaStatute": "NY Freedom of Information Law (Pub. Off. Law Art. 6)",
     "facilityCount": 75,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 0,
-    "lowCount": 75,
-    "avgScore": 8.7,
+    "elevatedCount": 1,
+    "lowCount": 74,
+    "avgScore": 17.5,
     "multiAddressClusters": 0,
-    "totalCapacity": 22559,
+    "totalCapacity": 19365,
     "totalVerifiedFunding": 0.0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 142214400.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "WA",
     "stateName": "Washington",
     "lat": 47.7511,
     "lng": -120.7401,
-    "coverageTier": "tier2_licensing",
+    "coverageTier": "tier1_full",
     "dataDifficulty": "Tier 1 \u2014 Open API + Subsidy IDs",
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.wa.gov/resource/was8-3ni8.json",
+    "avgAnnualCcdfPerSlot": 13200,
+    "portalUrl": "https://www.findchildcarewa.org/",
+    "sosUrl": "https://ccfs.sos.wa.gov/#/",
     "foiaStatute": "Washington Public Records Act (RCW 42.56)",
-    "facilityCount": 64,
+    "facilityCount": 70,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 12,
-    "lowCount": 52,
-    "avgScore": 22.4,
+    "elevatedCount": 58,
+    "lowCount": 12,
+    "avgScore": 26.1,
     "multiAddressClusters": 0,
-    "totalCapacity": 4103,
+    "totalCapacity": 7807,
     "totalVerifiedFunding": 0.0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 103052400.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
+  },
+  {
+    "state": "CO",
+    "stateName": "Colorado",
+    "lat": 39.5501,
+    "lng": -105.7821,
+    "coverageTier": "tier1_full",
+    "dataDifficulty": "Tier 1 \u2014 Open API + CCAP Authorization",
+    "minIndoorSqFtPerChild": 30,
+    "minOutdoorSqFtPerChild": 75,
+    "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 11500,
+    "portalUrl": "https://www.coloradoshines.com/",
+    "sosUrl": "https://www.sos.state.co.us/biz/BusinessEntityCriteriaExt.do",
+    "foiaStatute": "Colorado Open Records Act (C.R.S. \u00a7 24-72-201)",
+    "facilityCount": 68,
+    "criticalCount": 0,
+    "highCount": 0,
+    "elevatedCount": 68,
+    "lowCount": 0,
+    "avgScore": 29.0,
+    "multiAddressClusters": 0,
+    "totalCapacity": 14520,
+    "totalVerifiedFunding": 0.0,
+    "totalSubsidyExposure": 166980000.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "VT",
@@ -147,18 +191,21 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.vermont.gov/resource/ctdw-tmfz.json",
+    "avgAnnualCcdfPerSlot": 12600,
+    "portalUrl": "https://www.brightfutures.dcf.state.vt.us/",
+    "sosUrl": "https://bizfilings.vermont.gov/online/BusinessInquire/",
     "foiaStatute": "Vermont Public Records Act (1 V.S.A. \u00a7 315)",
     "facilityCount": 75,
     "criticalCount": 0,
     "highCount": 0,
     "elevatedCount": 0,
     "lowCount": 75,
-    "avgScore": 6.3,
-    "multiAddressClusters": 3,
-    "totalCapacity": 2754,
+    "avgScore": 5.6,
+    "multiAddressClusters": 0,
+    "totalCapacity": 6432,
     "totalVerifiedFunding": 0.0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0.0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "MN",
@@ -170,7 +217,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 13500,
     "portalUrl": "https://licensinglookup.dhs.state.mn.us/",
+    "sosUrl": "https://mblsportal.sos.state.mn.us/Business/Search",
     "foiaStatute": "MN Government Data Practices Act (Minn. Stat. Ch. 13)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -181,30 +230,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
-  },
-  {
-    "state": "CO",
-    "stateName": "Colorado",
-    "lat": 39.5501,
-    "lng": -105.7821,
-    "coverageTier": "pending",
-    "dataDifficulty": "Tier 1B \u2014 Open API (Needs Geocoding)",
-    "minIndoorSqFtPerChild": 30,
-    "minOutdoorSqFtPerChild": 75,
-    "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.colorado.gov/resource/a9rr-k8mu.json",
-    "foiaStatute": "Colorado Open Records Act (C.R.S. \u00a7 24-72-201)",
-    "facilityCount": 0,
-    "criticalCount": 0,
-    "highCount": 0,
-    "elevatedCount": 0,
-    "lowCount": 0,
-    "avgScore": 0.0,
-    "multiAddressClusters": 0,
-    "totalCapacity": 0,
-    "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "NJ",
@@ -216,7 +243,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
-    "portalUrl": "https://data.nj.gov/resource/cru5-4rmm.json",
+    "avgAnnualCcdfPerSlot": 12800,
+    "portalUrl": "https://www.childcarenj.gov/",
+    "sosUrl": "https://www.njportal.com/DOR/BusinessNameSearch/",
     "foiaStatute": "NJ Open Public Records Act (N.J.S.A. 47:1A-1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -227,7 +256,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "CA",
@@ -239,7 +269,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 14800,
     "portalUrl": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+    "sosUrl": "https://bizfileonline.sos.ca.gov/search/business",
     "foiaStatute": "California Public Records Act (Gov. Code \u00a7 7920.000)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -250,7 +282,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "FL",
@@ -262,7 +295,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 45,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8400,
     "portalUrl": "https://caressearch.myflfamilies.com/",
+    "sosUrl": "https://search.sunbiz.org/Inquiry/CorporationSearch/ByName",
     "foiaStatute": "Florida Sunshine Law (Fla. Stat. Ch. 119)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -273,7 +308,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "IL",
@@ -285,7 +321,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 11600,
     "portalUrl": "https://sunshine.dcfs.illinois.gov/",
+    "sosUrl": "https://apps.ilsos.gov/businessentitysearch/",
     "foiaStatute": "Illinois FOIA (5 ILCS 140)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -296,7 +334,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "OH",
@@ -308,7 +347,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 60,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 10200,
     "portalUrl": "https://childcaresearch.ohio.gov/",
+    "sosUrl": "https://businesssearch.ohiosos.gov/",
     "foiaStatute": "Ohio Public Records Act (ORC \u00a7 149.43)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -319,7 +360,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "GA",
@@ -331,7 +373,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 100,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8200,
     "portalUrl": "https://families.decal.ga.gov/",
+    "sosUrl": "https://ecorp.sos.ga.gov/BusinessSearch",
     "foiaStatute": "Georgia Open Records Act (O.C.G.A. \u00a7 50-18-70)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -342,7 +386,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "NC",
@@ -354,7 +399,9 @@
     "minIndoorSqFtPerChild": 25,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9400,
     "portalUrl": "https://ncchildcare.ncdhhs.gov/",
+    "sosUrl": "https://www.sosnc.gov/online_services/search/by_title/_Business_Registration",
     "foiaStatute": "NC Public Records Law (G.S. Ch. 132)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -365,7 +412,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "MI",
@@ -377,7 +425,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9800,
     "portalUrl": "https://cclb.michigan.gov/",
+    "sosUrl": "https://cofs.lara.state.mi.us/SearchApi/Search/Search",
     "foiaStatute": "Michigan FOIA (MCL 15.231)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -388,7 +438,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "VA",
@@ -400,7 +451,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 6,
+    "avgAnnualCcdfPerSlot": 11200,
     "portalUrl": "https://www.dss.virginia.gov/facility/search/cc2.cgi",
+    "sosUrl": "https://cis.scc.virginia.gov/EntitySearch/Index",
     "foiaStatute": "Virginia FOIA (Va. Code \u00a7 2.2-3700)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -411,7 +464,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "AZ",
@@ -423,7 +477,9 @@
     "minIndoorSqFtPerChild": 25,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9600,
     "portalUrl": "https://azcarecheck.azdhs.gov/",
+    "sosUrl": "https://ecorp.azcc.gov/EntitySearch/Index",
     "foiaStatute": "Arizona Public Records Law (A.R.S. \u00a7 39-121)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -434,7 +490,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "TN",
@@ -446,7 +503,9 @@
     "minIndoorSqFtPerChild": 30,
     "minOutdoorSqFtPerChild": 50,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8500,
     "portalUrl": "https://onedhs.tn.gov/csp",
+    "sosUrl": "https://tnbear.tn.gov/Ecommerce/FilingSearch.aspx",
     "foiaStatute": "Tennessee Public Records Act (T.C.A. \u00a7 10-7-503)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -457,7 +516,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "IN",
@@ -469,7 +529,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9200,
     "portalUrl": "https://secure.in.gov/apps/fssa/providersearch/",
+    "sosUrl": "https://bsd.sos.in.gov/publicbusinesssearch",
     "foiaStatute": "Indiana APRA (IC 5-14-3)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -480,7 +542,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "MO",
@@ -492,7 +555,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8800,
     "portalUrl": "https://apps.dss.mo.gov/childcaresearch/",
+    "sosUrl": "https://bsd.sos.mo.gov/BusinessEntity/BESearch.aspx",
     "foiaStatute": "Missouri Sunshine Law (RSMo Ch. 610)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -503,7 +568,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "MD",
@@ -515,7 +581,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 12400,
     "portalUrl": "https://www.checkccmd.org/",
+    "sosUrl": "https://egov.maryland.gov/BusinessExpress/EntitySearch",
     "foiaStatute": "Maryland Public Information Act (GP \u00a7 4-101)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -526,7 +594,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "WI",
@@ -538,7 +607,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 10600,
     "portalUrl": "https://childcarefinder.wisconsin.gov/",
+    "sosUrl": "https://apps.dfi.wi.gov/apps/corpsearch/Search.aspx",
     "foiaStatute": "Wisconsin Open Records Law (Wis. Stat. \u00a7 19.31)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -549,7 +620,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "CT",
@@ -561,7 +633,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 13400,
     "portalUrl": "https://www.211childcare.org/",
+    "sosUrl": "https://service.ct.gov/business/s/onlinebusinesssearch",
     "foiaStatute": "Connecticut FOIA (C.G.S. \u00a7 1-200)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -572,7 +646,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "AL",
@@ -584,7 +659,9 @@
     "minIndoorSqFtPerChild": 32,
     "minOutdoorSqFtPerChild": 60,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 7600,
     "portalUrl": "https://apps.dhr.alabama.gov/daycare/",
+    "sosUrl": "https://arc-sos.state.al.us/CGI/CORPNAME.MBR/INPUT",
     "foiaStatute": "Alabama Open Records Act (Ala. Code \u00a7 36-12-40)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -595,7 +672,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "AK",
@@ -607,7 +685,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 11800,
     "portalUrl": "https://health.alaska.gov/dpa/Pages/ccare/",
+    "sosUrl": "https://www.commerce.alaska.gov/cbp/main/search/entities",
     "foiaStatute": "Alaska Public Records Act (AS 40.25.110)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -618,7 +698,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "AR",
@@ -630,7 +711,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 7800,
     "portalUrl": "https://humanservices.arkansas.gov/",
+    "sosUrl": "https://www.sos.arkansas.gov/corps/search_all.php",
     "foiaStatute": "Arkansas FOIA (A.C.A. \u00a7 25-19-101)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -641,7 +724,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "DC",
@@ -653,7 +737,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 60,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 16800,
     "portalUrl": "https://mychildcaredc.org/",
+    "sosUrl": "https://corponline.dlcp.dc.gov/",
     "foiaStatute": "DC FOIA (D.C. Code \u00a7 2-531)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -664,7 +750,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "HI",
@@ -676,7 +763,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 12400,
     "portalUrl": "https://humanservices.hawaii.gov/",
+    "sosUrl": "https://hbe.ehawaii.gov/documents/search.html",
     "foiaStatute": "Hawaii UIPA (HRS Ch. 92F)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -687,7 +776,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "ID",
@@ -699,7 +789,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8400,
     "portalUrl": "https://idahostars.org/",
+    "sosUrl": "https://sosbiz.idaho.gov/search/business",
     "foiaStatute": "Idaho Public Records Act (I.C. \u00a7 74-101)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -710,7 +802,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "IA",
@@ -722,7 +815,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8900,
     "portalUrl": "https://ccmis.dhs.state.ia.us/",
+    "sosUrl": "https://sos.iowa.gov/search/business/search.aspx",
     "foiaStatute": "Iowa Open Records Law (Iowa Code Ch. 22)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -733,7 +828,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "KS",
@@ -745,7 +841,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9000,
     "portalUrl": "https://www.kdhe.ks.gov/",
+    "sosUrl": "https://www.kansas.gov/bess/flow/main",
     "foiaStatute": "Kansas Open Records Act (K.S.A. 45-215)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -756,7 +854,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "KY",
@@ -768,7 +867,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 60,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8400,
     "portalUrl": "https://benefind.ky.gov/",
+    "sosUrl": "https://web.sos.ky.gov/ftsearch/",
     "foiaStatute": "Kentucky Open Records Act (KRS 61.870)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -779,7 +880,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "LA",
@@ -791,7 +893,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8200,
     "portalUrl": "https://www.louisianabelieves.com/",
+    "sosUrl": "https://coraweb.sos.la.gov/CommercialSearch/CommercialSearch.aspx",
     "foiaStatute": "Louisiana Public Records Law (La. R.S. 44:1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -802,7 +906,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "ME",
@@ -814,7 +919,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 11200,
     "portalUrl": "https://searchforchildcare.maine.gov/",
+    "sosUrl": "https://icrs.informe.org/nei-sos-icrs/ICRS",
     "foiaStatute": "Maine FOAA (1 M.R.S. \u00a7 401)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -825,7 +932,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "MS",
@@ -837,7 +945,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 6,
+    "avgAnnualCcdfPerSlot": 7200,
     "portalUrl": "https://msdh.ms.gov/",
+    "sosUrl": "https://corp.sos.ms.gov/corp/portal/c/page/corpBusinessIdSearch/portal.aspx",
     "foiaStatute": "Mississippi Public Records Act (Miss. Code \u00a7 25-61-1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -848,7 +958,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "MT",
@@ -860,7 +971,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9200,
     "portalUrl": "https://dphhs.mt.gov/",
+    "sosUrl": "https://biz.sosmt.gov/search/business",
     "foiaStatute": "Montana Public Records Act (MCA \u00a7 2-6-1001)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -871,7 +984,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "NE",
@@ -883,7 +997,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 50,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9100,
     "portalUrl": "https://dhhs.ne.gov/",
+    "sosUrl": "https://www.nebraska.gov/sos/corp/corpsearch.cgi",
     "foiaStatute": "Nebraska Public Records Statutes (Neb. Rev. Stat. \u00a7 84-712)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -894,7 +1010,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "NV",
@@ -906,7 +1023,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 37.5,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9600,
     "portalUrl": "https://nevadachildcare.org/",
+    "sosUrl": "https://esos.nv.gov/EntitySearch/OnlineEntitySearch",
     "foiaStatute": "Nevada Public Records Act (NRS Ch. 239)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -917,7 +1036,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "NH",
@@ -929,7 +1049,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 50,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 11600,
     "portalUrl": "https://www.nh-connections.org/",
+    "sosUrl": "https://quickstart.sos.nh.gov/online/BusinessInquire",
     "foiaStatute": "NH Right-to-Know Law (RSA 91-A)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -940,7 +1062,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "NM",
@@ -952,7 +1075,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9800,
     "portalUrl": "https://www.nmececd.org/",
+    "sosUrl": "https://portal.sos.state.nm.us/BFS/online/CorporationBusinessSearch",
     "foiaStatute": "New Mexico IPRA (NMSA \u00a7 14-2-1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -963,7 +1088,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "ND",
@@ -975,7 +1101,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9000,
     "portalUrl": "https://www.hhs.nd.gov/",
+    "sosUrl": "https://firststop.sos.nd.gov/search/business",
     "foiaStatute": "North Dakota Open Records Law (NDCC \u00a7 44-04-18)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -986,7 +1114,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "OK",
@@ -998,7 +1127,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8400,
     "portalUrl": "https://oklahoma.gov/okdhs/",
+    "sosUrl": "https://www.sos.ok.gov/corp/corpInquiryFind.aspx",
     "foiaStatute": "Oklahoma Open Records Act (51 O.S. \u00a7 24A.1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1009,7 +1140,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "OR",
@@ -1021,7 +1153,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 12200,
     "portalUrl": "https://findchildcareoregon.org/",
+    "sosUrl": "https://egov.sos.state.or.us/br/pkg_web_name_srch_inq.login",
     "foiaStatute": "Oregon Public Records Law (ORS 192.311)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1032,7 +1166,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "RI",
@@ -1044,7 +1179,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 12400,
     "portalUrl": "https://dhs.ri.gov/",
+    "sosUrl": "https://business.sos.ri.gov/CorpWeb/CorpSearch/CorpSearch.aspx",
     "foiaStatute": "Rhode Island APRA (R.I. Gen. Laws \u00a7 38-2-1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1055,7 +1192,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "SC",
@@ -1067,7 +1205,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8200,
     "portalUrl": "https://www.scchildcare.org/",
+    "sosUrl": "https://businessfilings.sc.gov/BusinessFiling/Entity/Search",
     "foiaStatute": "South Carolina FOIA (S.C. Code \u00a7 30-4-10)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1078,7 +1218,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "SD",
@@ -1090,7 +1231,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 50,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8400,
     "portalUrl": "https://dss.sd.gov/",
+    "sosUrl": "https://sosenterprise.sd.gov/BusinessServices/Business/FilingSearch.aspx",
     "foiaStatute": "South Dakota Open Records Law (SDCL \u00a7 1-27-1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1101,7 +1244,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "UT",
@@ -1113,7 +1257,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 40,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 9400,
     "portalUrl": "https://careaboutchildcare.utah.gov/",
+    "sosUrl": "https://secure.utah.gov/bes/",
     "foiaStatute": "Utah GRAMA (Utah Code \u00a7 63G-2-101)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1124,7 +1270,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "WV",
@@ -1136,7 +1283,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8200,
     "portalUrl": "https://dhhr.wv.gov/",
+    "sosUrl": "https://apps.sos.wv.gov/business/corporations/",
     "foiaStatute": "West Virginia FOIA (W. Va. Code \u00a7 29B-1-1)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1147,7 +1296,8 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   },
   {
     "state": "WY",
@@ -1159,7 +1309,9 @@
     "minIndoorSqFtPerChild": 35,
     "minOutdoorSqFtPerChild": 75,
     "inspectionCadenceMonths": 12,
+    "avgAnnualCcdfPerSlot": 8800,
     "portalUrl": "https://findchildcarewy.org/",
+    "sosUrl": "https://wyobiz.wyo.gov/Business/FilingSearch.aspx",
     "foiaStatute": "Wyoming Public Records Act (W.S. \u00a7 16-4-201)",
     "facilityCount": 0,
     "criticalCount": 0,
@@ -1170,6 +1322,7 @@
     "multiAddressClusters": 0,
     "totalCapacity": 0,
     "totalVerifiedFunding": 0,
-    "updatedAt": "2026-12-31T19:04:55Z"
+    "totalSubsidyExposure": 0,
+    "updatedAt": "2026-12-31T19:23:53Z"
   }
 ]

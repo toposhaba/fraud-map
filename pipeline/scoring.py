@@ -1,4 +1,4 @@
-"""Explainable 6-pillar anomaly scoring & entity clustering engine for Phase 1 Daycare Oversight.
+"""Explainable 6-pillar anomaly scoring, funding exposure, & citation builder.
 
 Calibrated against Minneapolis / Minnesota CCAP & CACFP audit findings (OLA 2019/2026,
 HHS-OIG A-05-24-00001) and generalized across all 50 US states + DC.
@@ -7,6 +7,7 @@ HHS-OIG A-05-24-00001) and generalized across all 50 US states + DC.
 from __future__ import annotations
 
 import re
+import urllib.parse
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any
@@ -49,16 +50,13 @@ HIGH_RISK_VIOLATION_KEYWORDS = [
 
 
 def normalize_address(street: str, city: str = "", state: str = "", zip_code: str = "") -> str:
-    """Normalize street address for accurate co-location clustering."""
     raw = f"{street or ''} {city or ''} {state or ''} {(zip_code or '')[:5]}".upper()
     raw = re.sub(r"[.,#]", " ", raw)
     tokens = [STREET_SUFFIXES.get(tok, tok) for tok in raw.split() if tok]
-    # Strip unit/suite suffix for building-level matching while keeping street number + name + city + state
     return " ".join(tokens)
 
 
 def normalize_building_address(street: str, city: str = "", state: str = "") -> str:
-    """Building-level normalized address (strips suite/apt numbers) to catch multi-entity buildings."""
     s = re.sub(r"\b(STE|SUITE|APT|UNIT|FL|FLOOR|RM|ROOM|#)\s*[A-Z0-9-]+\b", "", (street or "").upper())
     return normalize_address(s, city, state, "")
 
@@ -93,9 +91,59 @@ def months_since(date_str: str | None) -> float | None:
     return None
 
 
+def build_citations(fac: dict[str, Any], state_cfg: dict[str, Any]) -> list[dict[str, str]]:
+    """Build direct clickable official citations for licensing, funding, SOS business entity, IRS 990, and NPPES."""
+    st = fac.get("state", "")
+    name = (fac.get("name") or "").strip()
+    legal = (fac.get("legalName") or "").strip()
+    search_entity = legal if len(legal) >= 5 else name
+    q_name = urllib.parse.quote_plus(search_entity)
+
+    citations: list[dict[str, str]] = []
+    if fac.get("sourceUrl"):
+        citations.append({
+            "category": "licensing",
+            "label": f"{st} Official Childcare License / API Record",
+            "url": str(fac["sourceUrl"]),
+        })
+    if state_cfg.get("portalUrl") and state_cfg["portalUrl"] != fac.get("sourceUrl"):
+        citations.append({
+            "category": "portal",
+            "label": f"{state_cfg.get('stateName', st)} State Inspection & License Portal",
+            "url": str(state_cfg["portalUrl"]),
+        })
+    if fac.get("fundingSourceUrl"):
+        citations.append({
+            "category": "funding",
+            "label": str(fac.get("fundingSourceLabel") or f"{st} Verified Government Funding Dataset"),
+            "url": str(fac["fundingSourceUrl"]),
+        })
+    citations.append({
+        "category": "funding",
+        "label": "USAspending.gov Federal Awards Lookup",
+        "url": f"https://www.usaspending.gov/search?hash=&keyword={q_name}",
+    })
+    if state_cfg.get("sosUrl"):
+        citations.append({
+            "category": "business",
+            "label": f"{st} Secretary of State Business Entity Search",
+            "url": str(state_cfg["sosUrl"]),
+        })
+    citations.append({
+        "category": "irs",
+        "label": "IRS Form 990 / Tax-Exempt Search (ProPublica)",
+        "url": f"https://projects.propublica.org/nonprofits/search?q={q_name}&state%5Bid%5D={st}",
+    })
+    citations.append({
+        "category": "healthcare",
+        "label": "CMS NPPES Federal Healthcare / Medicaid Registry",
+        "url": f"https://npiregistry.cms.hhs.gov/search",
+    })
+    return citations
+
+
 def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Compute cross-facility graph clusters and transparent 6-pillar scores."""
-    # 1. Build address, phone, and umbrella/legal-entity cluster indices
+    """Compute cross-facility graph clusters, funding exposure, citations, and 6-pillar scores."""
     by_building: dict[str, list[str]] = defaultdict(list)
     by_phone: dict[str, list[str]] = defaultdict(list)
     by_legal: dict[str, list[str]] = defaultdict(list)
@@ -120,18 +168,23 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # 2. Score each facility across the 6 pillars
     scored: list[dict[str, Any]] = []
     for fac in facilities:
         state_cfg = STATE_MAP.get(fac.get("state", ""), {
+            "stateName": fac.get("state", ""),
             "minIndoorSqFtPerChild": 35,
             "minOutdoorSqFtPerChild": 75,
             "inspectionCadenceMonths": 12,
+            "avgAnnualCcdfPerSlot": 10000,
         })
         capacity = int(fac.get("capacity") or 0)
         funding_programs: list[str] = list(fac.get("fundingPrograms") or [])
         est_funding = float(fac.get("estimatedAnnualFunding") or 0.0)
+        cumulative_funding = float(fac.get("verifiedTotalFunding") or est_funding)
         accepts_subsidy = bool(fac.get("acceptsSubsidy") or len(funding_programs) > 0)
+        rate_per_slot = float(state_cfg.get("avgAnnualCcdfPerSlot", 10000))
+        est_subsidy_exposure = round(capacity * rate_per_slot) if (accepts_subsidy and capacity > 0) else 0
+
         violations = int(fac.get("violationCount") or 0)
         severe_violations = int(fac.get("severeViolationCount") or 0)
         inspections = fac.get("inspectionCount")
@@ -142,27 +195,33 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         p1 = 0.0
         signals: list[dict[str, str]] = []
         if accepts_subsidy:
-            p1 += 35.0
+            p1 += 30.0
             progs = ", ".join(funding_programs) if funding_programs else "State CCDF/CCAP Subsidy"
             signals.append({"pillar": "funding", "severity": "info", "label": f"Public funding participant ({progs})"})
         if len(funding_programs) >= 2:
-            p1 += 25.0
+            p1 += 20.0
             signals.append({"pillar": "funding", "severity": "medium", "label": f"Multi-program public funding stack ({len(funding_programs)} programs)"})
         if est_funding > 0:
             per_slot = est_funding / max(capacity, 1) if capacity > 0 else est_funding / 25.0
-            if est_funding >= 250000:
+            if est_funding >= 300000 or cumulative_funding >= 900000:
+                p1 += 30.0
+                signals.append({"pillar": "funding", "severity": "critical", "label": f"High verified public grant disbursement (${est_funding:,.0f}/yr; ${cumulative_funding:,.0f} cumulative)"})
+            elif est_funding >= 100000:
                 p1 += 20.0
-                signals.append({"pillar": "funding", "severity": "high", "label": f"High verified public grant volume (${est_funding:,.0f})"})
-            elif est_funding >= 75000:
+                signals.append({"pillar": "funding", "severity": "high", "label": f"Verified government grant disbursement (${est_funding:,.0f}/yr)"})
+            else:
                 p1 += 10.0
-            if per_slot >= 3500:
+            if per_slot >= 3000:
                 p1 += 20.0
                 signals.append({"pillar": "funding", "severity": "high", "label": f"Elevated grant intensity (${per_slot:,.0f} per licensed slot)"})
-            elif per_slot >= 1800:
+            elif per_slot >= 1500:
                 p1 += 10.0
-        elif accepts_subsidy and capacity >= 80:
+        elif est_subsidy_exposure >= 1000000:
+            p1 += 25.0
+            signals.append({"pillar": "funding", "severity": "high", "label": f"High subsidy exposure: {capacity} licensed slots (~${est_subsidy_exposure:,.0f}/yr max at {fac['state']} CCDF rate)"})
+        elif accepts_subsidy and capacity >= 75:
             p1 += 15.0
-            signals.append({"pillar": "funding", "severity": "medium", "label": f"Large subsidy-eligible capacity ({capacity} slots)"})
+            signals.append({"pillar": "funding", "severity": "medium", "label": f"Large subsidy-eligible capacity ({capacity} slots; ~${est_subsidy_exposure:,.0f}/yr max exposure)"})
         p1 = min(100.0, p1)
 
         # --- Pillar 2: Licensing, Inspections & Violations (0..100) ---
@@ -224,12 +283,12 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             p3 += 20.0
             signals.append({"pillar": "clustering", "severity": "medium", "label": "Phone number shared with another facility"})
 
-        if len(l_peers) >= 5:
-            p3 += 10.0
+        if len(l_peers) >= 4:
+            p3 += 15.0
+            signals.append({"pillar": "clustering", "severity": "info", "label": f"Operates under multi-site entity ({len(l_peers) + 1} sites in state)"})
         p3 = min(100.0, p3)
 
         # --- Pillar 4: Physical, GIS & Imagery Signals (0..100) ---
-        # Automated baseline signals; human visual verification (Satellite + Street View) further refines this in-app
         p4 = 0.0
         min_indoor = float(state_cfg.get("minIndoorSqFtPerChild", 35))
         min_outdoor = float(state_cfg.get("minOutdoorSqFtPerChild", 75))
@@ -242,14 +301,14 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             signals.append({
                 "pillar": "physical",
                 "severity": "medium",
-                "label": f"Commercial suite/plaza address with {capacity} slots (requires ~{req_indoor_sqft:,} sq ft indoor + ~{req_outdoor_sqft:,} sq ft play area — verify playground via Satellite/Street View)",
+                "label": f"Commercial suite/plaza address with {capacity} slots (requires ~{req_indoor_sqft:,} sq ft indoor + ~{req_outdoor_sqft:,} sq ft outdoor)",
             })
         elif is_suite_or_strip:
             p4 += 25.0
-            signals.append({"pillar": "physical", "severity": "info", "label": "Commercial suite/plaza location — verify signage & outdoor play area in Street View"})
+            signals.append({"pillar": "physical", "severity": "info", "label": "Commercial suite/plaza location — verify signage & playground in Street View"})
         if capacity >= 120:
-            p4 += 20.0
-            signals.append({"pillar": "physical", "severity": "info", "label": f"Large licensed footprint ({capacity} capacity; ~{req_indoor_sqft:,} sq ft indoor minimum)"})
+            p4 += 25.0
+            signals.append({"pillar": "physical", "severity": "info", "label": f"Large licensed capacity ({capacity} children; ~{req_indoor_sqft:,} sq ft indoor minimum)"})
         if len(b_peers) >= 1 and capacity >= 40:
             p4 += 25.0
             signals.append({"pillar": "physical", "severity": "high", "label": "Combined capacity at shared building requires physical space audit"})
@@ -262,7 +321,7 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         has_phone = bool(fac["_normPhone"])
         if not has_website:
             p5 += 45.0
-            signals.append({"pillar": "digital", "severity": "info", "label": "No facility website listed in state licensing record (run live web check in dossier)"})
+            signals.append({"pillar": "digital", "severity": "info", "label": "No website listed in state record (run Live Web & IRS Validation in dossier)"})
         if not has_phone:
             p5 += 45.0
             signals.append({"pillar": "digital", "severity": "high", "label": "Missing or invalid 10-digit contact phone number"})
@@ -274,10 +333,13 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         p6 = 0.0
         if accepts_subsidy and (severe_violations >= 1 or violations >= 4):
             p6 += 50.0
-            signals.append({"pillar": "crosscheck", "severity": "critical", "label": "Compounding indicator: public subsidy participation combined with compliance citations"})
+            signals.append({"pillar": "crosscheck", "severity": "critical", "label": "Compounding risk: public subsidy participation combined with compliance citations"})
+        if est_funding >= 250000 and (len(b_peers) >= 1 or not has_website):
+            p6 += 40.0
+            signals.append({"pillar": "crosscheck", "severity": "high", "label": f"High verified grant (${est_funding:,.0f}/yr) with missing website or shared address"})
         if accepts_subsidy and len(b_peers) >= 1:
             p6 += 40.0
-            signals.append({"pillar": "crosscheck", "severity": "high", "label": "Compounding indicator: subsidy-eligible facility co-located at multi-facility address"})
+            signals.append({"pillar": "crosscheck", "severity": "high", "label": "Compounding risk: subsidy-eligible facility co-located at multi-facility address"})
         if accepts_subsidy and not has_phone:
             p6 += 25.0
         if fac.get("temporarilyClosed") and accepts_subsidy:
@@ -304,11 +366,11 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             1,
         )
 
-        if composite >= 65:
+        if composite >= 60:
             tier = "critical"
-        elif composite >= 45:
+        elif composite >= 42:
             tier = "high"
-        elif composite >= 25:
+        elif composite >= 24:
             tier = "elevated"
         else:
             tier = "low"
@@ -332,8 +394,13 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "phone": str(fac.get("phone") or "")[:40],
             "website": website[:300],
             "capacity": capacity,
+            "capacityBreakdown": str(fac.get("capacityBreakdown") or "")[:180],
             "acceptsSubsidy": accepts_subsidy,
             "estimatedAnnualFunding": round(est_funding, 2),
+            "verifiedTotalFunding": round(cumulative_funding, 2),
+            "fundingFiscalYear": str(fac.get("fundingFiscalYear") or "")[:24],
+            "estimatedSubsidyExposure": est_subsidy_exposure,
+            "stateAvgCcdfRate": rate_per_slot,
             "fundingPrograms": funding_programs[:6],
             "lastInspectionDate": str(fac.get("lastInspectionDate") or "")[:32],
             "inspectionCount": int(inspections) if inspections is not None else -1,
@@ -355,6 +422,7 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "coverageTier": fac.get("coverageTier", "tier1_full"),
             "pillarScores": pillar_scores,
             "signals": signals[:10],
+            "citations": build_citations(fac, state_cfg),
             "sourceName": str(fac.get("sourceName") or "")[:120],
             "sourceUrl": str(fac.get("sourceUrl") or "")[:400],
             "updatedAt": now_iso,
@@ -365,7 +433,6 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def build_state_summaries(scored_facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Aggregate scored facilities into all 51 US jurisdictions (50 states + DC)."""
     by_state: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for fac in scored_facilities:
         by_state[fac["state"]].append(fac)
@@ -384,6 +451,7 @@ def build_state_summaries(scored_facilities: list[dict[str, Any]]) -> list[dict[
         clusters = len({x["normalizedAddress"] for x in items if x["coLocatedCount"] >= 2})
         total_cap = sum(int(x.get("capacity") or 0) for x in items)
         total_funding = round(sum(float(x.get("estimatedAnnualFunding") or 0) for x in items), 2)
+        total_exposure = round(sum(float(x.get("estimatedSubsidyExposure") or 0) for x in items), 2)
 
         summaries.append({
             **meta,
@@ -397,6 +465,7 @@ def build_state_summaries(scored_facilities: list[dict[str, Any]]) -> list[dict[
             "multiAddressClusters": clusters,
             "totalCapacity": total_cap,
             "totalVerifiedFunding": total_funding,
+            "totalSubsidyExposure": total_exposure,
             "updatedAt": now_iso,
         })
 

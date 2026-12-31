@@ -12,6 +12,12 @@ import {
   CheckCircle2,
   Loader2,
   Save,
+  Users,
+  DollarSign,
+  Landmark,
+  FileText,
+  Stethoscope,
+  Scale,
 } from 'lucide-react';
 import { addDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
@@ -44,6 +50,53 @@ interface DigitalProbeResult {
   parkCheckStatus: string;
 }
 
+interface FederalValidationResult {
+  checkedAt: string;
+  irs: {
+    status: string;
+    searchUrl: string;
+    matches: {
+      ein: string;
+      name: string;
+      city: string;
+      state: string;
+      nteeCode: string;
+      latestFiling: {
+        taxYear: number;
+        totalRevenue: number;
+        totalExpenses: number;
+        totalAssets: number;
+        pdfUrl: string | null;
+      } | null;
+      citationUrl: string;
+    }[];
+  };
+  usaSpending: {
+    status: string;
+    totalAwardAmount: number;
+    awards: {
+      awardId: string;
+      recipientName: string;
+      amount: number;
+      agency: string;
+      description: string;
+      citationUrl: string;
+    }[];
+  };
+  nppes: {
+    status: string;
+    totalInZip: number;
+    coLocatedProviders: {
+      npi: string;
+      providerName: string;
+      taxonomy: string;
+      matchReason: string;
+      address: string;
+      citationUrl: string;
+    }[];
+  };
+}
+
 const PILLAR_META = [
   { key: 'funding', label: 'Gov Funding & Subsidies' },
   { key: 'compliance', label: 'Inspections & Violations' },
@@ -66,6 +119,9 @@ export function FacilityDossier({
   const [probing, setProbing] = useState(false);
   const [probeResult, setProbeResult] = useState<DigitalProbeResult | null>(null);
 
+  const [validatingFed, setValidatingFed] = useState(false);
+  const [fedResult, setFedResult] = useState<FederalValidationResult | null>(null);
+
   // Analyst visual audit checklist state
   const [status, setStatus] = useState<AuditReview['status']>('needs_field_check');
   const [playgroundVisible, setPlaygroundVisible] = useState<AuditReview['playgroundVisible']>('unknown');
@@ -80,9 +136,9 @@ export function FacilityDossier({
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [existingReviews, setExistingReviews] = useState<AuditReview[]>([]);
 
-  // Reset probe and fetch community/own audit reviews when facility changes
   useEffect(() => {
     setProbeResult(null);
+    setFedResult(null);
     setSaveMessage(null);
     setNotes('');
 
@@ -155,6 +211,30 @@ export function FacilityDossier({
     }
   }
 
+  async function runFederalValidation() {
+    setValidatingFed(true);
+    try {
+      const resp = await fetch('/api/validate-federal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: facility.name,
+          legalName: facility.legalName || '',
+          address: facility.address,
+          city: facility.city,
+          state: facility.state,
+          zipCode: facility.zipCode,
+          phone: facility.phone,
+        }),
+      });
+      if (resp.ok) {
+        setFedResult((await resp.json()) as FederalValidationResult);
+      }
+    } finally {
+      setValidatingFed(false);
+    }
+  }
+
   async function handleSaveAudit(e: React.FormEvent) {
     e.preventDefault();
     setSaveMessage(null);
@@ -208,13 +288,13 @@ export function FacilityDossier({
     : '';
 
   return (
-    <section className="w-full lg:w-[480px] xl:w-[540px] flex-shrink-0 border-l border-slate-800 bg-slate-950 flex flex-col h-full overflow-hidden z-20 shadow-2xl">
+    <section className="w-full lg:w-[500px] xl:w-[560px] flex-shrink-0 border-l border-slate-800 bg-slate-950 flex flex-col h-full overflow-hidden z-20 shadow-2xl">
       {/* Sticky Header */}
       <div className="p-4 border-b border-slate-800 flex items-start justify-between gap-3 bg-slate-900/90">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-              {facility.state} · #{facility.licenseNumber || facility.id}
+              {facility.state} · License #{facility.licenseNumber || facility.id}
             </span>
             <span
               className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded ${
@@ -247,13 +327,258 @@ export function FacilityDossier({
 
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto p-4 space-y-5">
+        {/* Prominent Capacity & Government Funding KPI Strip */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
+            <div className="text-[10px] uppercase text-slate-400 flex items-center gap-1">
+              <Users className="w-3 h-3 text-sky-400" />
+              <span>Max Children</span>
+            </div>
+            <div className="mt-1 text-lg font-bold text-white">
+              {facility.capacity > 0 ? facility.capacity.toLocaleString() : 'N/A'}
+            </div>
+            <div className="text-[10px] text-slate-400 truncate" title={facility.capacityBreakdown || ''}>
+              {facility.capacityBreakdown || 'Licensed slots'}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
+            <div className="text-[10px] uppercase text-slate-400 flex items-center gap-1">
+              <DollarSign className="w-3 h-3 text-emerald-400" />
+              <span>Verified Funding</span>
+            </div>
+            <div className="mt-1 text-base font-bold text-emerald-300">
+              {facility.estimatedAnnualFunding > 0
+                ? `$${Math.round(facility.estimatedAnnualFunding).toLocaleString()}`
+                : 'FOIA / IRS'}
+            </div>
+            <div className="text-[10px] text-slate-400 truncate">
+              {facility.verifiedTotalFunding && facility.verifiedTotalFunding > facility.estimatedAnnualFunding
+                ? `$${Math.round(facility.verifiedTotalFunding).toLocaleString()} multi-yr`
+                : facility.fundingFiscalYear || 'Run IRS/USAspending below'}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
+            <div className="text-[10px] uppercase text-slate-400 flex items-center gap-1">
+              <Scale className="w-3 h-3 text-amber-400" />
+              <span>Est. Max Subsidy</span>
+            </div>
+            <div className="mt-1 text-base font-bold text-sky-300">
+              {facility.estimatedSubsidyExposure && facility.estimatedSubsidyExposure > 0
+                ? `~$${Math.round(facility.estimatedSubsidyExposure).toLocaleString()}`
+                : '—'}
+            </div>
+            <div className="text-[10px] text-slate-400 truncate">
+              {facility.acceptsSubsidy && facility.stateAvgCcdfRate
+                ? `@ $${Math.round(facility.stateAvgCcdfRate).toLocaleString()}/slot/yr`
+                : 'Not flagged CCDF'}
+            </div>
+          </div>
+        </div>
+
         {/* Guardrail Notice */}
         <div className="rounded-lg bg-amber-950/40 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2">
           <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
           <span>
-            <strong>Audit Lead Screening Only:</strong> Scores reflect public-records patterns (funding, citations,
-            shared addresses, or missing digital cues) and require visual &amp; field verification.
+            <strong>Audit Lead Screening Only:</strong> Scores combine official public records and estimated CCDF
+            capacity exposure. Always verify directly against cited government records below.
           </span>
+        </div>
+
+        {/* Live Federal Cross-Validation: IRS 990 + USAspending + CMS NPPES Medicaid/Autism */}
+        <div className="rounded-xl bg-slate-900 border border-sky-500/30 p-3.5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                <Landmark className="w-3.5 h-3.5" />
+                <span>Live Federal Cross-Validation</span>
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                Cross-checks IRS Form 990 filings, USAspending.gov grants, and CMS NPPES healthcare co-location
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={runFederalValidation}
+              disabled={validatingFed}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer"
+            >
+              {validatingFed ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Landmark className="w-3.5 h-3.5" />}
+              <span>{validatingFed ? 'Validating...' : 'Validate IRS & Federal'}</span>
+            </button>
+          </div>
+
+          {fedResult && (
+            <div className="space-y-2.5 pt-2 border-t border-slate-800 text-[11px]">
+              {/* 1. IRS Form 990 */}
+              <div className="rounded-lg bg-slate-950 border border-slate-800 p-2.5 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                    IRS Tax-Exempt &amp; Form 990
+                  </span>
+                  <a
+                    href={fedResult.irs.searchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-400 hover:underline flex items-center gap-1"
+                  >
+                    <span>ProPublica IRS Search</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                {fedResult.irs.matches.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {fedResult.irs.matches.map((m) => (
+                      <div key={m.ein} className="bg-slate-900/80 rounded p-2 border border-slate-800/80 space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <a
+                            href={m.citationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-emerald-300 hover:underline flex items-center gap-1"
+                          >
+                            <span>{m.name}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <span className="font-mono text-[10px] text-slate-400">EIN {m.ein}</span>
+                        </div>
+                        {m.latestFiling ? (
+                          <div className="text-slate-300 flex flex-wrap gap-x-3 gap-y-0.5">
+                            <span>FY{m.latestFiling.taxYear} Revenue: <strong className="text-emerald-300">${m.latestFiling.totalRevenue.toLocaleString()}</strong></span>
+                            <span>Expenses: ${m.latestFiling.totalExpenses.toLocaleString()}</span>
+                            {m.latestFiling.pdfUrl && (
+                              <a
+                                href={m.latestFiling.pdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-sky-400 hover:underline"
+                              >
+                                View 990 PDF
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-slate-400">No digitized Form 990 revenue extract on file ({m.city}, {m.state})</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-slate-400">
+                    No IRS 501(c)(3) nonprofit match in {facility.state} — likely operates as a for-profit LLC/Corp (verify via Secretary of State link below).
+                  </div>
+                )}
+              </div>
+
+              {/* 2. USAspending.gov */}
+              <div className="rounded-lg bg-slate-950 border border-slate-800 p-2.5 space-y-1">
+                <div className="font-bold text-slate-200 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <DollarSign className="w-3.5 h-3.5 text-amber-400" />
+                    USAspending.gov Federal Grants
+                  </span>
+                  {fedResult.usaSpending.totalAwardAmount > 0 && (
+                    <span className="text-amber-300 font-bold">
+                      ${Math.round(fedResult.usaSpending.totalAwardAmount).toLocaleString()} matched
+                    </span>
+                  )}
+                </div>
+                {fedResult.usaSpending.awards.length > 0 ? (
+                  <div className="space-y-1">
+                    {fedResult.usaSpending.awards.map((a, idx) => (
+                      <div key={idx} className="flex items-center justify-between gap-2 bg-slate-900/70 rounded px-2 py-1">
+                        <div className="min-w-0">
+                          <div className="text-slate-200 truncate font-medium">{a.recipientName} — {a.agency}</div>
+                          {a.description && <div className="text-[10px] text-slate-400 truncate">{a.description}</div>}
+                        </div>
+                        <a
+                          href={a.citationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-amber-300 hover:underline font-semibold flex items-center gap-1 flex-shrink-0"
+                        >
+                          <span>${Math.round(a.amount).toLocaleString()}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-slate-400">
+                    No direct federal grant prime awards found (most CCDF/CACFP funds flow through state pass-through agencies).
+                  </div>
+                )}
+              </div>
+
+              {/* 3. CMS NPPES Healthcare / Autism / Medicaid Co-Location */}
+              <div className="rounded-lg bg-slate-950 border border-slate-800 p-2.5 space-y-1">
+                <div className="font-bold text-slate-200 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Stethoscope className="w-3.5 h-3.5 text-purple-400" />
+                    CMS NPPES Medicaid / Healthcare Co-Location
+                  </span>
+                  <span className="text-[10px] text-slate-500">Checked {fedResult.nppes.totalInZip} NPIs in ZIP</span>
+                </div>
+                {fedResult.nppes.coLocatedProviders.length > 0 ? (
+                  <div className="space-y-1">
+                    <div className="text-rose-300 font-semibold">
+                      Alert: {fedResult.nppes.coLocatedProviders.length} federal healthcare NPI provider(s) share this address or phone!
+                    </div>
+                    {fedResult.nppes.coLocatedProviders.map((p) => (
+                      <div key={p.npi} className="bg-purple-950/30 border border-purple-500/30 rounded p-2 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-purple-200 truncate">{p.providerName}</div>
+                          <div className="text-[10px] text-slate-300 truncate">
+                            {p.taxonomy} · <span className="text-rose-300">{p.matchReason}</span>
+                          </div>
+                        </div>
+                        <a
+                          href={p.citationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sky-400 hover:underline flex items-center gap-1 flex-shrink-0 font-mono"
+                        >
+                          <span>NPI {p.npi}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-slate-400">
+                    No CMS NPPES healthcare/autism/Medicaid NPI provider matched at this exact street address or phone.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Cited Official Sources & Business License Links */}
+        <div className="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <ExternalLink className="w-3.5 h-3.5 text-sky-400" />
+            <span>Cited Official Data &amp; Verification Links</span>
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+            {(facility.citations && facility.citations.length > 0
+              ? facility.citations
+              : [{ category: 'licensing' as const, label: facility.sourceName || 'State Record', url: facility.sourceUrl }]
+            ).map((cite, idx) => (
+              <a
+                key={idx}
+                href={cite.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:text-sky-300 transition"
+              >
+                <span className="truncate">{cite.label}</span>
+                <ExternalLink className="w-3 h-3 flex-shrink-0 text-sky-400" />
+              </a>
+            ))}
+          </div>
         </div>
 
         {/* Visual Imagery Verification Studio (Satellite + 360° Street View) */}
@@ -285,7 +610,7 @@ export function FacilityDossier({
                 <div className="rounded-lg overflow-hidden border border-slate-700 bg-slate-900">
                   <div className="px-2 py-1 text-[10px] font-semibold text-slate-300 bg-slate-900 border-b border-slate-800 flex items-center gap-1">
                     <Satellite className="w-3 h-3 text-sky-400" />
-                    <span>Satellite (Check Playground / Building)</span>
+                    <span>Satellite (Playground / Footprint)</span>
                   </div>
                   <iframe
                     title={`Satellite view of ${facility.name}`}
@@ -300,7 +625,7 @@ export function FacilityDossier({
                 <div className="rounded-lg overflow-hidden border border-slate-700 bg-slate-900">
                   <div className="px-2 py-1 text-[10px] font-semibold text-slate-300 bg-slate-900 border-b border-slate-800 flex items-center gap-1">
                     <Eye className="w-3 h-3 text-emerald-400" />
-                    <span>360° Street View (Check Signage / Storefront)</span>
+                    <span>360° Street View (Signage / Facade)</span>
                   </div>
                   <iframe
                     title={`Street View of ${facility.name}`}
@@ -318,13 +643,12 @@ export function FacilityDossier({
             </div>
           )}
 
-          {/* Statutory Space Benchmark */}
           {facility.capacity > 0 && (
             <div className="text-[11px] bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-slate-300">
-              Licensed capacity <strong>{facility.capacity} children</strong> → {facility.state} statutory minimums
-              typically require <strong>~{(facility.requiredIndoorSqFt || facility.capacity * 35).toLocaleString()} sq ft</strong> indoor
+              Licensed for <strong>{facility.capacity} children</strong> → {facility.state} statutory minimums
+              require <strong>~{(facility.requiredIndoorSqFt || facility.capacity * 35).toLocaleString()} sq ft</strong> indoor
               space and <strong>~{(facility.requiredOutdoorSqFt || facility.capacity * 75).toLocaleString()} sq ft</strong> outdoor play
-              area (or an approved nearby park).
+              area (or an approved nearby public park).
             </div>
           )}
         </div>
@@ -339,10 +663,10 @@ export function FacilityDossier({
               type="button"
               onClick={runLiveProbe}
               disabled={probing}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
             >
-              {probing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Globe className="w-3 h-3" />}
-              <span>{probing ? 'Checking...' : 'Run Live Web & Park Check'}</span>
+              {probing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Globe className="w-3 h-3 text-sky-400" />}
+              <span>{probing ? 'Checking...' : 'Run Web & Park Check'}</span>
             </button>
           </div>
 
@@ -404,9 +728,7 @@ export function FacilityDossier({
                 </span>
                 {probeResult.nearbyParks.length > 0 ? (
                   <span className="text-emerald-300 text-right">
-                    {probeResult.nearbyParks
-                      .map((p) => `${p.name} (${p.distanceMeters}m)`)
-                      .join(', ')}
+                    {probeResult.nearbyParks.map((p) => `${p.name} (${p.distanceMeters}m)`).join(', ')}
                   </span>
                 ) : (
                   <span className="text-slate-400">
@@ -437,7 +759,7 @@ export function FacilityDossier({
                   <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
                     <div
                       className={`h-full rounded-full ${
-                        val >= 65 ? 'bg-red-500' : val >= 45 ? 'bg-orange-500' : val >= 25 ? 'bg-amber-400' : 'bg-emerald-500'
+                        val >= 60 ? 'bg-red-500' : val >= 42 ? 'bg-orange-500' : val >= 24 ? 'bg-amber-400' : 'bg-emerald-500'
                       }`}
                       style={{ width: `${Math.min(100, val)}%` }}
                     />
@@ -469,10 +791,10 @@ export function FacilityDossier({
           )}
         </div>
 
-        {/* Public Records Summary (Funding, Inspections, Violations) */}
+        {/* Official Public Record Details */}
         <div className="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5 text-xs">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-            Official Public Record Details
+            Licensing &amp; Compliance Summary
           </h3>
           <div className="grid grid-cols-2 gap-y-2 gap-x-3 text-[11px]">
             <div>
@@ -490,12 +812,8 @@ export function FacilityDossier({
               </span>
             </div>
             <div>
-              <span className="text-slate-500 block">Verified Public Grant $</span>
-              <span className="text-emerald-300 font-semibold">
-                {facility.estimatedAnnualFunding > 0
-                  ? `$${Math.round(facility.estimatedAnnualFunding).toLocaleString()}`
-                  : 'Pending state FOIA import'}
-              </span>
+              <span className="text-slate-500 block">Legal Entity / Director</span>
+              <span className="text-slate-100 font-medium">{facility.legalName || 'Not disclosed'}</span>
             </div>
             <div>
               <span className="text-slate-500 block">Recorded Inspections / Citations</span>
@@ -505,8 +823,8 @@ export function FacilityDossier({
               </span>
             </div>
             <div>
-              <span className="text-slate-500 block">Legal Entity / Director</span>
-              <span className="text-slate-100 font-medium">{facility.legalName || 'Not disclosed'}</span>
+              <span className="text-slate-500 block">Primary Data Source</span>
+              <span className="text-slate-300 font-medium">{facility.sourceName}</span>
             </div>
           </div>
 
@@ -518,21 +836,6 @@ export function FacilityDossier({
                   <li key={i}>{line}</li>
                 ))}
               </ul>
-            </div>
-          )}
-
-          {facility.sourceUrl && (
-            <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
-              <span className="text-slate-500 truncate">{facility.sourceName}</span>
-              <a
-                href={facility.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-400 hover:underline flex items-center gap-1 flex-shrink-0"
-              >
-                <span>Source Record</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
             </div>
           )}
         </div>
@@ -555,7 +858,7 @@ export function FacilityDossier({
                   <div className="min-w-0">
                     <div className="font-semibold text-white truncate">{peer.name}</div>
                     <div className="text-[11px] text-slate-400 truncate">
-                      {peer.address} · {peer.phone || 'No phone'}
+                      {peer.address} · Cap {peer.capacity} · {peer.phone || 'No phone'}
                     </div>
                   </div>
                   <span className="text-[11px] font-bold text-purple-300">Score {peer.liveScore.toFixed(0)}</span>
@@ -647,13 +950,13 @@ export function FacilityDossier({
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             maxLength={2000}
-            placeholder="Add factual visual observations (e.g., 'Strip mall storefront, blacked-out windows, no play area visible on 2026 satellite')..."
+            placeholder="Add factual observations (e.g., 'Strip mall unit, covered windows, no playground visible, IRS 990 revenue verified')..."
             className="w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
           />
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-slate-400">
-              {user ? `Signed in as ${user.email}` : 'Sign in with Google to save'}
+              {user ? `Signed in as ${user.displayName || 'Analyst'}` : 'Sign in with Google to save'}
             </span>
             <button
               type="submit"
@@ -677,7 +980,9 @@ export function FacilityDossier({
             {existingReviews.map((rev) => (
               <div key={rev.id} className="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5 text-[11px] space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-200">{rev.status.replace(/_/g, ' ')}</span>
+                  <span className="font-semibold text-slate-200">
+                    {rev.status.replace(/_/g, ' ')} · {rev.reviewerLabel}
+                  </span>
                   <span className="text-slate-500">{rev.updatedAt.slice(0, 10)}</span>
                 </div>
                 <div className="text-slate-400">

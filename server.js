@@ -52,8 +52,236 @@ function isPublicHttpUrl(raw) {
   }
 }
 
+function cleanQueryName(name) {
+  return String(name || '')
+    .replace(/\b(INC|LLC|CORP|CORPORATION|LTD|CO|LP|LLP)\b\.?/gi, '')
+    .replace(/[^a-zA-Z0-9\s&'-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+}
+
+function extractStreetNumber(addr) {
+  const m = String(addr || '').trim().match(/^(\d+[A-Z]?)\b/i);
+  return m ? m[1].toUpperCase() : '';
+}
+
+function digitsOnly(phone) {
+  const d = String(phone || '').replace(/\D/g, '');
+  return d.length === 11 && d.startsWith('1') ? d.slice(1) : d;
+}
+
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 6000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, {
+      ...options,
+      signal: ctrl.signal,
+      headers: {
+        'User-Agent': 'FraudMap-FederalValidator/1.1 (+https://github.com/toposhaba/fraud-map)',
+        ...(options.headers || {}),
+      },
+    });
+    if (!resp.ok) return { ok: false, status: resp.status, data: null };
+    return { ok: true, status: resp.status, data: await resp.json() };
+  } catch {
+    return { ok: false, status: 0, data: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'fraud-map' });
+});
+
+/**
+ * Live Federal Cross-Validation:
+ * 1. IRS Form 990 / Exempt Organizations (ProPublica Nonprofit Explorer API)
+ * 2. USAspending.gov Federal Grants & Awards API
+ * 3. CMS NPPES Federal Healthcare / Autism / Medicaid NPI Co-Location Registry
+ */
+app.post('/api/validate-federal', async (req, res) => {
+  const { name, legalName, address, city, state, zipCode, phone } = req.body || {};
+  const st = String(state || '').toUpperCase().trim();
+  const primaryQuery = cleanQueryName(legalName && legalName.length >= 5 ? legalName : name);
+  const fallbackQuery = cleanQueryName(name);
+  const zip5 = String(zipCode || '').replace(/\D/g, '').slice(0, 5);
+  const streetNum = extractStreetNumber(address);
+  const targetPhone = digitsOnly(phone);
+
+  if (!STATE_RE.test(st) || (!primaryQuery && !fallbackQuery)) {
+    return res.status(400).json({ error: 'Valid state and facility name are required.' });
+  }
+
+  // Run all 3 federal cross-checks concurrently
+  const irsPromise = (async () => {
+    const q = primaryQuery || fallbackQuery;
+    const searchUrl = `https://projects.propublica.org/nonprofits/api/v2/search.json?q=${encodeURIComponent(q)}&state%5Bid%5D=${st}`;
+    let searchRes = await fetchJsonWithTimeout(searchUrl, {}, 6500);
+    let orgs = searchRes.data?.organizations || [];
+
+    if (orgs.length === 0 && fallbackQuery && fallbackQuery !== q) {
+      const fbUrl = `https://projects.propublica.org/nonprofits/api/v2/search.json?q=${encodeURIComponent(fallbackQuery)}&state%5Bid%5D=${st}`;
+      searchRes = await fetchJsonWithTimeout(fbUrl, {}, 6500);
+      orgs = searchRes.data?.organizations || [];
+    }
+
+    if (!searchRes.ok) {
+      return { status: 'unavailable', matches: [], searchUrl: `https://projects.propublica.org/nonprofits/search?q=${encodeURIComponent(q)}&state%5Bid%5D=${st}` };
+    }
+
+    const topOrgs = orgs.slice(0, 3);
+    const enriched = await Promise.all(
+      topOrgs.map(async (org) => {
+        const ein = String(org.ein || '').replace(/\D/g, '');
+        let latestFiling = null;
+        if (ein) {
+          const detail = await fetchJsonWithTimeout(`https://projects.propublica.org/nonprofits/api/v2/organizations/${ein}.json`, {}, 5500);
+          const filings = detail.data?.filings_with_data || [];
+          if (filings.length > 0) {
+            const f = filings[0];
+            latestFiling = {
+              taxYear: f.tax_prd_yr,
+              totalRevenue: Number(f.totrevenue) || 0,
+              totalExpenses: Number(f.totfuncexpns) || 0,
+              totalAssets: Number(f.totassetsend) || 0,
+              pdfUrl: f.pdf_url || null,
+            };
+          }
+        }
+        return {
+          ein,
+          name: org.name,
+          city: org.city,
+          state: org.state,
+          nteeCode: org.ntee_code || '',
+          subsectionCode: org.subseccd || '',
+          latestFiling,
+          citationUrl: `https://projects.propublica.org/nonprofits/organizations/${ein}`,
+        };
+      })
+    );
+
+    return {
+      status: enriched.length > 0 ? 'matched' : 'no_nonprofit_match',
+      matches: enriched,
+      searchUrl: `https://projects.propublica.org/nonprofits/search?q=${encodeURIComponent(q)}&state%5Bid%5D=${st}`,
+    };
+  })();
+
+  const usaSpendingPromise = (async () => {
+    const q = primaryQuery || fallbackQuery;
+    const resp = await fetchJsonWithTimeout(
+      'https://api.usaspending.gov/api/v2/search/spending_by_award/',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields: ['Award ID', 'Recipient Name', 'Award Amount', 'Awarding Agency', 'Description', 'generated_internal_id'],
+          filters: {
+            recipient_search_text: [q],
+            recipient_locations: [{ country: 'USA', state: st }],
+            award_type_codes: ['02', '03', '04', '05'],
+          },
+          limit: 5,
+          sort: 'Award Amount',
+          order: 'desc',
+        }),
+      },
+      7500
+    );
+
+    if (!resp.ok) {
+      return { status: 'unavailable', totalAwardAmount: 0, awards: [] };
+    }
+    const awards = (resp.data?.results || []).map((a) => ({
+      awardId: a['Award ID'] || '',
+      recipientName: a['Recipient Name'] || '',
+      amount: Number(a['Award Amount']) || 0,
+      agency: a['Awarding Agency'] || '',
+      description: String(a['Description'] || '').slice(0, 140),
+      citationUrl: a.generated_internal_id
+        ? `https://www.usaspending.gov/award/${encodeURIComponent(a.generated_internal_id)}`
+        : `https://www.usaspending.gov/search?keyword=${encodeURIComponent(q)}`,
+    }));
+    const totalAwardAmount = awards.reduce((sum, a) => sum + (a.amount > 0 ? a.amount : 0), 0);
+    return {
+      status: awards.length > 0 ? 'matched' : 'none_found',
+      totalAwardAmount,
+      awards,
+    };
+  })();
+
+  const nppesPromise = (async () => {
+    if (!zip5) {
+      return { status: 'skipped', coLocatedProviders: [], totalInZip: 0 };
+    }
+    const nppesUrl = `https://npiregistry.cms.hhs.gov/api/?version=2.1&state=${st}&postal_code=${zip5}&limit=100`;
+    const resp = await fetchJsonWithTimeout(nppesUrl, {}, 7000);
+    if (!resp.ok) {
+      return { status: 'unavailable', coLocatedProviders: [], totalInZip: 0 };
+    }
+
+    const results = resp.data?.results || [];
+    const coLocated = [];
+
+    for (const r of results) {
+      const addrs = r.addresses || [];
+      let matchReason = '';
+      let matchedAddr = '';
+      for (const a of addrs) {
+        const aStreetNum = extractStreetNumber(a.address_1);
+        const aPhone = digitsOnly(a.telephone_number);
+        const aStreetFirstWord = String(a.address_1 || '').toUpperCase().split(/\s+/)[1] || '';
+        const targetFirstWord = String(address || '').toUpperCase().split(/\s+/)[1] || '';
+
+        if (streetNum && aStreetNum === streetNum && aStreetFirstWord && aStreetFirstWord === targetFirstWord) {
+          matchReason = 'Same street address';
+          matchedAddr = `${a.address_1 || ''}, ${a.city || ''}, ${a.state || ''}`;
+          break;
+        }
+        if (targetPhone && targetPhone.length === 10 && aPhone === targetPhone) {
+          matchReason = 'Same phone number';
+          matchedAddr = `${a.address_1 || ''}, ${a.city || ''}, ${a.state || ''}`;
+          break;
+        }
+      }
+
+      if (matchReason) {
+        const basic = r.basic || {};
+        const tax = (r.taxonomies || [])[0] || {};
+        const providerName =
+          basic.organization_name ||
+          [basic.first_name, basic.last_name].filter(Boolean).join(' ') ||
+          'Registered NPI Provider';
+        coLocated.push({
+          npi: String(r.number || ''),
+          providerName,
+          taxonomy: tax.desc || 'Healthcare / Medicaid Provider',
+          matchReason,
+          address: matchedAddr,
+          citationUrl: `https://npiregistry.cms.hhs.gov/provider-view/${encodeURIComponent(String(r.number || ''))}`,
+        });
+      }
+    }
+
+    return {
+      status: coLocated.length > 0 ? 'colocation_detected' : 'none_found',
+      coLocatedProviders: coLocated.slice(0, 6),
+      totalInZip: results.length,
+    };
+  })();
+
+  const [irs, usaSpending, nppes] = await Promise.all([irsPromise, usaSpendingPromise, nppesPromise]);
+
+  return res.json({
+    checkedAt: new Date().toISOString(),
+    irs,
+    usaSpending,
+    nppes,
+  });
 });
 
 app.post('/api/verify-digital', async (req, res) => {
@@ -64,7 +292,6 @@ app.post('/api/verify-digital', async (req, res) => {
     parkCheckStatus: 'skipped',
   };
 
-  // 1. Live Website Reachability Check (SSRF-safe public hosts only)
   const cleanUrl = isPublicHttpUrl(website);
   if (cleanUrl) {
     const ctrl = new AbortController();
@@ -102,7 +329,6 @@ app.post('/api/verify-digital', async (req, res) => {
     };
   }
 
-  // 2. Nearby Public Park / Playground Check (OpenStreetMap Overpass API within 400m)
   const latNum = Number(lat);
   const lngNum = Number(lng);
   if (Number.isFinite(latNum) && Number.isFinite(lngNum) && Math.abs(latNum) <= 90 && Math.abs(lngNum) <= 180) {
@@ -203,6 +429,7 @@ app.post('/api/import-csv', async (req, res) => {
       const updates = { updatedAt: nowIso };
       if (Number.isFinite(funding) && funding > 0) {
         updates.estimatedAnnualFunding = funding;
+        updates.verifiedTotalFunding = funding;
         updates.acceptsSubsidy = true;
         updates.fundingPrograms = [program];
       }

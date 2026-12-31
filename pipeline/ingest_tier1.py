@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Tier 1 Nationwide US Childcare Open-Data Ingestor (Easiest & Most Complete First).
 
-Pulls live official government Socrata open-data feeds for the cleanest, richest
-US childcare datasets first (MA + C3 Grant Dollars, DE + Full Inspection Violations + CACFP,
-PA + Subsidies + Sanctions, NY + CACFP Cross-Match, WA + Subsidy IDs, VT, TX),
-runs 6-pillar anomaly scoring + multi-address/shared-phone clustering, and outputs
-normalized JSON files ready for Firestore seeding.
+Pulls live official government Socrata open-data feeds across 8 US states:
+- MA: Licensed centers + ACTUAL Commonwealth C3 grant dollars (latest FY + multi-year cumulative)
+- DE: Licensed centers + unannounced compliance inspection violations + CACFP & Purchase of Care
+- TX: HHSC Licensed centers + subsidies + severity-graded deficiencies + websites (Census batch geocoded)
+- PA: OCDEL Certified centers + subsidies + Head Start + negative sanctions + legal entity
+- NY: OCFS Regulated Day Care Centers + NY DOH CACFP food program cross-match + age-capacity breakdown
+- WA: DCYF Licensed centers + SSPS subsidy provider IDs
+- CO: CDEC Licensed centers + Colorado CCAP authorization + age-capacity breakdown (Census batch geocoded)
+- VT: AHS Licensed center-based providers
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import urllib.parse
@@ -26,7 +29,10 @@ from scoring import build_state_summaries, score_facilities  # noqa: E402
 
 
 def fetch_json(url: str, timeout: int = 25) -> list[dict[str, Any]]:
-    req = urllib.request.Request(url, headers={"User-Agent": "fraud-map-etl/1.0 (+https://github.com/toposhaba/fraud-map)"})
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "fraud-map-etl/1.1 (+https://github.com/toposhaba/fraud-map)"},
+    )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -50,30 +56,83 @@ def safe_int(val: Any) -> int:
         return 0
 
 
-def ingest_massachusetts(limit: int = 200) -> list[dict[str, Any]]:
-    """MA EEC Licensed Programs joined with actual Commonwealth C3 Grant Dollars."""
-    print("[MA] Fetching licensed programs + C3 grant disbursements...")
-    # Pull top C3 grant recipients first so funding anomalies are captured accurately
+def census_batch_geocode(records: list[tuple[str, str, str, str, str]]) -> dict[str, tuple[float, float]]:
+    """Batch geocode (id, street, city, state, zip) tuples via the free US Census Bureau Geocoder."""
+    if not records:
+        return {}
+    geocoded: dict[str, tuple[float, float]] = {}
+    csv_lines = [
+        f"{rid},{addr.replace(',', ' ').strip()},{city.replace(',', ' ').strip()},{st},{zipc.split()[0].strip()}"
+        for rid, addr, city, st, zipc in records
+        if rid and addr and city
+    ]
+    if not csv_lines:
+        return {}
+    try:
+        boundary = "----FraudMapCensusBoundary"
+        body = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="benchmark"\r\n\r\nPublic_AR_Current\r\n'
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="addressFile"; filename="batch.csv"\r\n'
+            f"Content-Type: text/csv\r\n\r\n"
+            + "\n".join(csv_lines)
+            + f"\r\n--{boundary}--\r\n"
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://geocoding.geo.census.gov/geocoder/locations/addressbatch",
+            data=body,
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "User-Agent": "fraud-map-etl/1.1",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            text = resp.read().decode("utf-8", "ignore")
+        for line in text.splitlines():
+            parts = [p.strip().strip('"') for p in line.split('","')]
+            if len(parts) >= 6 and parts[2] == "Match" and "," in parts[5]:
+                lng_s, lat_s = parts[5].split(",", 1)
+                lat_v, lng_v = safe_float(lat_s), safe_float(lng_s)
+                if lat_v is not None and lng_v is not None:
+                    geocoded[parts[0]] = (lat_v, lng_v)
+    except Exception as exc:
+        print(f"  [Geocoder] Warning during Census batch geocode: {exc}")
+    return geocoded
+
+
+def ingest_massachusetts(limit: int = 75) -> list[dict[str, Any]]:
+    """MA EEC Licensed Programs joined with multi-year & latest-FY Commonwealth C3 Grant Dollars."""
+    print("[MA] Fetching licensed programs + multi-year C3 grant disbursements...")
     c3_url = "https://educationtocareer.data.mass.gov/resource/5722-nbhm.json?" + urllib.parse.urlencode({
-        "$limit": 4000,
+        "$limit": 12000,
         "$order": "c3_funds DESC",
     })
-    c3_by_provider: dict[str, float] = defaultdict(float)
+    c3_total: dict[str, float] = defaultdict(float)
+    c3_latest: dict[str, tuple[str, float]] = {}
     try:
         for row in fetch_json(c3_url):
             pid = (row.get("provider_number") or "").strip()
+            fy = str(row.get("fiscal_year") or "").strip()
             amt = safe_float(row.get("c3_funds")) or 0.0
             if pid and amt > 0:
-                c3_by_provider[pid] = max(c3_by_provider[pid], amt)
+                c3_total[pid] += amt
+                prev = c3_latest.get(pid)
+                if prev is None or fy > prev[0] or (fy == prev[0] and amt > prev[1]):
+                    c3_latest[pid] = (fy, amt)
     except Exception as exc:
         print(f"  [MA] Warning fetching C3 funds: {exc}")
 
     prog_url = "https://educationtocareer.data.mass.gov/resource/dn4d-tjbb.json?" + urllib.parse.urlencode({
-        "$limit": limit * 2,
+        "$limit": 600,
         "$where": "program_latitude IS NOT NULL AND program_longitude IS NOT NULL AND program_type='Center-based Care'",
         "$order": "licensed_capacity DESC",
     })
     rows = fetch_json(prog_url)
+    # Sort so highest verified C3 grant recipients appear first
+    rows.sort(key=lambda r: c3_total.get((r.get("provider_number") or "").strip(), 0.0), reverse=True)
+
     out: list[dict[str, Any]] = []
     for r in rows[:limit]:
         lat = safe_float(r.get("program_latitude"))
@@ -81,14 +140,22 @@ def ingest_massachusetts(limit: int = 200) -> list[dict[str, Any]]:
         if lat is None or lng is None:
             continue
         pid = (r.get("provider_number") or "").strip()
-        c3_amt = c3_by_provider.get(pid, 0.0)
+        fy, latest_amt = c3_latest.get(pid, ("", 0.0))
+        cum_amt = c3_total.get(pid, 0.0)
         programs: list[str] = []
         if r.get("voucher_contract") in (True, "true", "Yes", "Y"):
             programs.append("MA CCDF Voucher")
-        if r.get("c3_attestation") == "Yes" or c3_amt > 0:
+        if r.get("c3_attestation") == "Yes" or cum_amt > 0:
             programs.append("MA C3 Grant")
         if r.get("head_start") in (True, "true", "Yes"):
             programs.append("Head Start")
+
+        age_parts = []
+        for col, lbl in [("toddler_15mo33mo", "Toddler"), ("preschool_33mok", "Preschool"), ("preschoolsa_33mo8yr", "School-Age")]:
+            v = safe_int(r.get(col))
+            if v > 0:
+                age_parts.append(f"{v} {lbl}")
+
         out.append({
             "id": f"MA-{pid or len(out)}",
             "name": (r.get("name") or "Unnamed Center").strip(),
@@ -106,9 +173,14 @@ def ingest_massachusetts(limit: int = 200) -> list[dict[str, Any]]:
             "phone": (r.get("phone") or "").strip(),
             "website": "",
             "capacity": safe_int(r.get("licensed_capacity")),
+            "capacityBreakdown": ", ".join(age_parts),
             "acceptsSubsidy": len(programs) > 0,
-            "estimatedAnnualFunding": c3_amt,
+            "estimatedAnnualFunding": latest_amt,
+            "verifiedTotalFunding": cum_amt,
+            "fundingFiscalYear": f"FY{fy}" if fy else "",
             "fundingPrograms": programs,
+            "fundingSourceLabel": "MA C3 Grants Official Disbursement API (5722-nbhm)",
+            "fundingSourceUrl": f"https://educationtocareer.data.mass.gov/resource/5722-nbhm.json?provider_number={urllib.parse.quote(pid)}",
             "lastInspectionDate": "",
             "inspectionCount": None,
             "violationCount": 0,
@@ -116,17 +188,17 @@ def ingest_massachusetts(limit: int = 200) -> list[dict[str, Any]]:
             "violationTexts": [],
             "coverageTier": "tier1_full",
             "sourceName": "MA Dept. of Early Education & Care (EEC + C3 Grants)",
-            "sourceUrl": "https://educationtocareer.data.mass.gov/resource/dn4d-tjbb",
+            "sourceUrl": f"https://educationtocareer.data.mass.gov/resource/dn4d-tjbb.json?provider_number={urllib.parse.quote(pid)}",
         })
-    print(f"  [MA] Ingested {len(out)} centers ({sum(1 for x in out if x['estimatedAnnualFunding'] > 0)} with C3 dollars)")
+    print(f"  [MA] Ingested {len(out)} centers ({sum(1 for x in out if x['estimatedAnnualFunding'] > 0)} with verified C3 grant $)")
     return out
 
 
-def ingest_delaware(limit: int = 200) -> list[dict[str, Any]]:
+def ingest_delaware(limit: int = 75) -> list[dict[str, Any]]:
     """DE Licensed Centers joined with Unannounced Compliance Violations & CACFP/Purchase of Care."""
     print("[DE] Fetching licensed centers + compliance inspection violations...")
     comp_url = "https://data.delaware.gov/resource/wb83-pkcv.json?" + urllib.parse.urlencode({
-        "$limit": 5000,
+        "$limit": 6000,
         "$order": "provider_action_date_of_visit DESC",
     })
     viols_by_lic: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -139,10 +211,13 @@ def ingest_delaware(limit: int = 200) -> list[dict[str, Any]]:
         print(f"  [DE] Warning fetching compliance reviews: {exc}")
 
     prov_url = "https://data.delaware.gov/resource/iuzd-3dbt.json?" + urllib.parse.urlencode({
-        "$limit": limit * 2,
+        "$limit": limit * 3,
         "$where": "geocoded_location IS NOT NULL AND resource_type='Licensed Child Care Center'",
     })
     rows = fetch_json(prov_url)
+    # Prioritize centers with the highest logged citations + capacity
+    rows.sort(key=lambda r: (len(viols_by_lic.get(str(r.get("resource_id") or "").strip(), [])), safe_int(r.get("capacity"))), reverse=True)
+
     out: list[dict[str, Any]] = []
     for r in rows[:limit]:
         geo = r.get("geocoded_location") or {}
@@ -196,9 +271,12 @@ def ingest_delaware(limit: int = 200) -> list[dict[str, Any]]:
             "phone": (r.get("phone_number") or "").strip(),
             "website": "",
             "capacity": safe_int(r.get("capacity")),
+            "capacityBreakdown": str(r.get("age_range") or "").strip(),
             "acceptsSubsidy": len(programs) > 0,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": programs,
+            "fundingSourceLabel": "DE Compliance Reviews & Financial Participation API (wb83-pkcv)",
+            "fundingSourceUrl": f"https://data.delaware.gov/resource/wb83-pkcv.json?license_number={urllib.parse.quote(lic)}",
             "lastInspectionDate": visit_dates[0] if visit_dates else "",
             "inspectionCount": len(visit_dates),
             "violationCount": len(non_comp),
@@ -206,21 +284,28 @@ def ingest_delaware(limit: int = 200) -> list[dict[str, Any]]:
             "violationTexts": v_texts,
             "coverageTier": "tier1_full",
             "sourceName": "Delaware OCCL Licensing + Compliance Reviews",
-            "sourceUrl": "https://data.delaware.gov/resource/iuzd-3dbt",
+            "sourceUrl": f"https://data.delaware.gov/resource/iuzd-3dbt.json?resource_id={urllib.parse.quote(lic)}",
         })
     print(f"  [DE] Ingested {len(out)} centers ({sum(1 for x in out if x['violationCount'] > 0)} with logged citations)")
     return out
 
 
-def ingest_pennsylvania(limit: int = 200) -> list[dict[str, Any]]:
+def ingest_pennsylvania(limit: int = 75) -> list[dict[str, Any]]:
     """PA OCDEL Child Care Providers (pre-geocoded, subsidy agreements, negative sanctions, legal entity)."""
     print("[PA] Fetching certified child care centers...")
     url = "https://data.pa.gov/resource/ajn5-kaxt.json?" + urllib.parse.urlencode({
-        "$limit": limit * 2,
+        "$limit": limit * 3,
         "$where": "geocoded_column IS NOT NULL AND provider_type='Child Care Center'",
         "$order": "subsidy_agreement DESC",
     })
     rows = fetch_json(url)
+    rows.sort(
+        key=lambda r: (
+            1 if str(r.get("negative_sanctions") or "").strip().upper() not in {"", "N/A", "NONE", "NO", "0"} else 0,
+            safe_int(r.get("capacity")),
+        ),
+        reverse=True,
+    )
     out: list[dict[str, Any]] = []
     for r in rows[:limit]:
         geo = r.get("geocoded_column") or {}
@@ -241,6 +326,7 @@ def ingest_pennsylvania(limit: int = 200) -> list[dict[str, Any]]:
         sanctions = str(r.get("negative_sanctions") or "").strip()
         has_sanction = bool(sanctions and sanctions.upper() not in {"N/A", "NONE", "NO", "0"})
         lic = str(r.get("license_number") or r.get("master_provider_index") or len(out)).strip()
+        mpi = str(r.get("master_provider_index") or lic).strip()
         out.append({
             "id": f"PA-{re.sub(r'[^A-Za-z0-9_-]', '', lic)}",
             "name": (r.get("facility_name") or "Unnamed Center").strip(),
@@ -258,6 +344,7 @@ def ingest_pennsylvania(limit: int = 200) -> list[dict[str, Any]]:
             "phone": (r.get("facility_phone") or "").strip(),
             "website": "",
             "capacity": safe_int(r.get("capacity")),
+            "capacityBreakdown": f"STAR Level: {r.get('star_level') or 'Unrated'}",
             "acceptsSubsidy": len(programs) > 0,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": programs,
@@ -268,19 +355,19 @@ def ingest_pennsylvania(limit: int = 200) -> list[dict[str, Any]]:
             "violationTexts": [f"PA OCDEL Negative Sanction: {sanctions}"] if has_sanction else [],
             "coverageTier": "tier1_full",
             "sourceName": "PA DHS / OCDEL Certified Child Care Listing",
-            "sourceUrl": "https://data.pa.gov/resource/ajn5-kaxt",
+            "sourceUrl": f"https://data.pa.gov/resource/ajn5-kaxt.json?master_provider_index={urllib.parse.quote(mpi)}",
         })
     print(f"  [PA] Ingested {len(out)} centers ({sum(1 for x in out if x['acceptsSubsidy'])} subsidy-eligible)")
     return out
 
 
-def ingest_new_york(limit: int = 200) -> list[dict[str, Any]]:
+def ingest_new_york(limit: int = 75) -> list[dict[str, Any]]:
     """NY OCFS Regulated Day Care Centers cross-matched with NY CACFP Food Program."""
     print("[NY] Fetching OCFS Day Care Centers + CACFP participation...")
     cacfp_names: set[str] = set()
     try:
         cacfp_url = "https://health.data.ny.gov/resource/dmn7-mpa8.json?" + urllib.parse.urlencode({
-            "$limit": 4000,
+            "$limit": 5000,
             "$where": "program_type='CENTER'",
         })
         for c in fetch_json(cacfp_url):
@@ -291,11 +378,19 @@ def ingest_new_york(limit: int = 200) -> list[dict[str, Any]]:
         print(f"  [NY] Warning fetching CACFP: {exc}")
 
     url = "https://data.ny.gov/resource/cb42-qumz.json?" + urllib.parse.urlencode({
-        "$limit": limit * 2,
+        "$limit": limit * 4,
         "$where": "latitude IS NOT NULL AND longitude IS NOT NULL AND program_type='DCC'",
         "$order": "total_capacity DESC",
     })
     rows = fetch_json(url)
+    # Prioritize CACFP-matched centers first, then largest capacity
+    rows.sort(
+        key=lambda r: (
+            1 if re.sub(r"[^A-Z0-9]", "", (r.get("facility_name") or "").upper()) in cacfp_names else 0,
+            safe_int(r.get("total_capacity")),
+        ),
+        reverse=True,
+    )
     out: list[dict[str, Any]] = []
     for r in rows[:limit]:
         lat = safe_float(r.get("latitude"))
@@ -308,7 +403,7 @@ def ingest_new_york(limit: int = 200) -> list[dict[str, Any]]:
         in_cacfp = norm_nm in cacfp_names
         programs = ["USDA CACFP Food Program"] if in_cacfp else []
         street = f"{r.get('street_number', '')} {r.get('street_name', '')}".strip()
-        info_url = (r.get("additional_information") or {}).get("url") or "https://data.ny.gov/resource/cb42-qumz"
+        info_url = (r.get("additional_information") or {}).get("url") or f"https://hs.ocfs.ny.gov/DCFS/Search/GetProgramInfo/{fid}"
         out.append({
             "id": f"NY-{fid}",
             "name": name,
@@ -326,9 +421,12 @@ def ingest_new_york(limit: int = 200) -> list[dict[str, Any]]:
             "phone": (r.get("phone_number") or "").strip(),
             "website": "",
             "capacity": safe_int(r.get("total_capacity")),
+            "capacityBreakdown": (r.get("capacity_description") or "").strip(),
             "acceptsSubsidy": in_cacfp,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": programs,
+            "fundingSourceLabel": "NY DOH CACFP Participation Dataset (dmn7-mpa8)" if in_cacfp else "",
+            "fundingSourceUrl": "https://health.data.ny.gov/resource/dmn7-mpa8" if in_cacfp else "",
             "lastInspectionDate": "",
             "inspectionCount": None,
             "violationCount": 0,
@@ -342,14 +440,15 @@ def ingest_new_york(limit: int = 200) -> list[dict[str, Any]]:
     return out
 
 
-def ingest_washington(limit: int = 160) -> list[dict[str, Any]]:
+def ingest_washington(limit: int = 75) -> list[dict[str, Any]]:
     """WA DCYF Licensed Childcare Centers (pre-geocoded + SSPS subsidy provider ID)."""
     print("[WA] Fetching DCYF licensed childcare centers...")
     url = "https://data.wa.gov/resource/was8-3ni8.json?" + urllib.parse.urlencode({
-        "$limit": limit * 2,
+        "$limit": limit * 3,
         "$where": "physciallatitude IS NOT NULL AND physicallongitude IS NOT NULL AND facilitytypegeneric='CHILD CARE CENTER'",
     })
     rows = fetch_json(url)
+    rows.sort(key=lambda r: (1 if r.get("sspsprovidernumber") else 0, safe_int(r.get("licensecapacity"))), reverse=True)
     out: list[dict[str, Any]] = []
     for r in rows[:limit]:
         lat = safe_float(r.get("physciallatitude"))
@@ -359,6 +458,7 @@ def ingest_washington(limit: int = 160) -> list[dict[str, Any]]:
         pid = str(r.get("famlinkid") or r.get("wacompassid") or len(out)).strip()
         ssps = str(r.get("sspsprovidernumber") or "").strip()
         programs = ["WA Working Connections (SSPS Subsidy)"] if ssps else []
+        age_str = f"{r.get('startingage', '')} – {r.get('endingage', '')}".strip(" –")
         out.append({
             "id": f"WA-{re.sub(r'[^A-Za-z0-9_-]', '', pid)}",
             "name": (r.get("doingbusinessas") or r.get("providername") or "Unnamed Center").strip(),
@@ -376,6 +476,7 @@ def ingest_washington(limit: int = 160) -> list[dict[str, Any]]:
             "phone": (r.get("primarycontactphone") or r.get("telephone") or "").strip(),
             "website": (r.get("website") or "").strip(),
             "capacity": safe_int(r.get("licensecapacity")),
+            "capacityBreakdown": age_str,
             "acceptsSubsidy": bool(ssps),
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": programs,
@@ -384,20 +485,89 @@ def ingest_washington(limit: int = 160) -> list[dict[str, Any]]:
             "violationCount": 0,
             "severeViolationCount": 0,
             "violationTexts": [],
-            "coverageTier": "tier2_licensing",
+            "coverageTier": "tier1_full",
             "sourceName": "WA DCYF Licensed Childcare Centers",
-            "sourceUrl": "https://data.wa.gov/resource/was8-3ni8",
+            "sourceUrl": f"https://data.wa.gov/resource/was8-3ni8.json?famlinkid={urllib.parse.quote(pid)}",
         })
     print(f"  [WA] Ingested {len(out)} centers ({sum(1 for x in out if x['acceptsSubsidy'])} with SSPS subsidy ID)")
     return out
 
 
-def ingest_vermont(limit: int = 120) -> list[dict[str, Any]]:
+def ingest_colorado(limit: int = 75) -> list[dict[str, Any]]:
+    """CO CDEC Licensed Child Care Centers (Colorado CCAP authorization + Census batch geocoder)."""
+    print("[CO] Fetching Colorado CDEC licensed centers (CCAP authorized)...")
+    url = "https://data.colorado.gov/resource/a9rr-k8mu.json?" + urllib.parse.urlencode({
+        "$limit": limit * 2,
+        "$where": "cccap_authorization_status=true AND total_licensed_capacity IS NOT NULL",
+        "$order": "total_licensed_capacity DESC",
+    })
+    rows = fetch_json(url)
+    candidates = rows[:limit]
+    batch_in = [
+        (
+            str(r.get("provider_id") or ""),
+            str(r.get("street_address") or ""),
+            str(r.get("city") or ""),
+            "CO",
+            str(r.get("zip") or ""),
+        )
+        for r in candidates
+    ]
+    print(f"  [CO] Batch-geocoding {len(batch_in)} CO centers via US Census Geocoder...")
+    geocoded = census_batch_geocode(batch_in)
+
+    out: list[dict[str, Any]] = []
+    for r in candidates:
+        pid = str(r.get("provider_id") or "").strip()
+        if pid not in geocoded:
+            continue
+        lat, lng = geocoded[pid]
+        age_parts = []
+        for col, lbl in [("licensed_infant_capacity", "Infant"), ("licensed_toddler_capacity", "Toddler"), ("licensed_school_age_capacity", "School-Age")]:
+            v = safe_int(r.get(col))
+            if v > 0:
+                age_parts.append(f"{v} {lbl}")
+        out.append({
+            "id": f"CO-{pid}",
+            "name": (r.get("provider_name") or "Unnamed Center").strip(),
+            "legalName": (r.get("governing_body") or "").strip(),
+            "licenseNumber": pid,
+            "facilityType": r.get("provider_service_type") or "Child Care Center",
+            "licenseStatus": "Active (CCCAP Authorized)",
+            "address": (r.get("street_address") or "").strip(),
+            "city": (r.get("city") or "").strip(),
+            "county": (r.get("county") or "").strip(),
+            "state": "CO",
+            "zipCode": (r.get("zip") or "").strip(),
+            "lat": lat,
+            "lng": lng,
+            "phone": "",
+            "website": "",
+            "capacity": safe_int(r.get("total_licensed_capacity")),
+            "capacityBreakdown": ", ".join(age_parts),
+            "acceptsSubsidy": True,
+            "estimatedAnnualFunding": 0.0,
+            "fundingPrograms": ["Colorado CCAP (CCDF Subsidy)"],
+            "lastInspectionDate": "",
+            "inspectionCount": None,
+            "violationCount": 0,
+            "severeViolationCount": 0,
+            "violationTexts": [],
+            "coverageTier": "tier1_full",
+            "sourceName": "CO Dept. of Early Childhood (CDEC Open Data)",
+            "sourceUrl": f"https://data.colorado.gov/resource/a9rr-k8mu.json?provider_id={urllib.parse.quote(pid)}",
+        })
+    print(f"  [CO] Ingested {len(out)} geocoded CCAP centers")
+    return out
+
+
+def ingest_vermont(limit: int = 60) -> list[dict[str, Any]]:
     """VT AHS Licensed Child Care Providers (pre-geocoded)."""
     print("[VT] Fetching Vermont licensed child care providers...")
     url = "https://data.vermont.gov/resource/ctdw-tmfz.json?" + urllib.parse.urlencode({
         "$limit": limit * 2,
         "$where": "latitude IS NOT NULL AND longitude IS NOT NULL AND provider_program_type='CBCCPP'",
+        "$order": "total_licensed_capacity DESC",
     })
     rows = fetch_json(url)
     out: list[dict[str, Any]] = []
@@ -407,6 +577,11 @@ def ingest_vermont(limit: int = 120) -> list[dict[str, Any]]:
         if lat is None or lng is None:
             continue
         pid = str(r.get("provider_id") or r.get("license_id") or len(out)).strip()
+        age_parts = []
+        for col, lbl in [("infant_licensed_capacity", "Infant"), ("toddler_licensed_capacity", "Toddler"), ("preschool_licensed_capacity", "Preschool"), ("school_age_licensed_capacity", "School-Age")]:
+            v = safe_int(r.get(col))
+            if v > 0:
+                age_parts.append(f"{v} {lbl}")
         out.append({
             "id": f"VT-{pid}",
             "name": (r.get("provider_name") or "Unnamed Center").strip(),
@@ -424,6 +599,7 @@ def ingest_vermont(limit: int = 120) -> list[dict[str, Any]]:
             "phone": (r.get("phone_number") or "").strip(),
             "website": "",
             "capacity": safe_int(r.get("total_licensed_capacity")),
+            "capacityBreakdown": ", ".join(age_parts),
             "acceptsSubsidy": False,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": [],
@@ -434,19 +610,14 @@ def ingest_vermont(limit: int = 120) -> list[dict[str, Any]]:
             "violationTexts": [],
             "coverageTier": "tier2_licensing",
             "sourceName": "Vermont AHS Child Care Provider Data",
-            "sourceUrl": "https://data.vermont.gov/resource/ctdw-tmfz",
+            "sourceUrl": f"https://data.vermont.gov/resource/ctdw-tmfz.json?provider_id={urllib.parse.quote(pid)}",
         })
     print(f"  [VT] Ingested {len(out)} centers")
     return out
 
 
-def ingest_texas(limit: int = 160) -> list[dict[str, Any]]:
-    """TX HHSC Licensed Centers (subsidies, severity-graded deficiencies, inspections, websites).
-
-    TX's Socrata dataset includes rich compliance + subsidy fields and stores coordinates in
-    location_address_geo when available; for high-priority rows missing coordinates we use
-    the official US Census Bureau Geocoder (free, public, no key needed).
-    """
+def ingest_texas(limit: int = 75) -> list[dict[str, Any]]:
+    """TX HHSC Licensed Centers (subsidies, severity-graded deficiencies, inspections, websites)."""
     print("[TX] Fetching Texas HHSC Licensed Centers (subsidies + deficiencies)...")
     url = "https://data.texas.gov/resource/bc5r-88dy.json?" + urllib.parse.urlencode({
         "$limit": limit * 2,
@@ -454,12 +625,10 @@ def ingest_texas(limit: int = 160) -> list[dict[str, Any]]:
         "$order": "deficiency_high DESC, total_capacity DESC",
     })
     rows = fetch_json(url)
-    # Try batch geocoding up to `limit` rows via US Census Geocoder (fast, official)
     candidates = rows[:limit]
     geocoded: dict[str, tuple[float, float]] = {}
+    need_geo: list[tuple[str, str, str, str, str]] = []
 
-    # First check if location_address_geo already has lat/lng
-    need_geo: list[dict[str, Any]] = []
     for r in candidates:
         op_id = str(r.get("operation_id") or "")
         geo = r.get("location_address_geo") or {}
@@ -468,50 +637,17 @@ def ingest_texas(limit: int = 160) -> list[dict[str, Any]]:
         if lat is not None and lng is not None:
             geocoded[op_id] = (lat, lng)
         else:
-            need_geo.append(r)
+            need_geo.append((
+                op_id,
+                str(r.get("address_line") or ""),
+                str(r.get("city") or ""),
+                "TX",
+                str(r.get("zipcode") or ""),
+            ))
 
     if need_geo:
         print(f"  [TX] Batch-geocoding {len(need_geo)} TX centers via US Census Geocoder...")
-        csv_lines = []
-        for r in need_geo:
-            op_id = str(r.get("operation_id") or "")
-            addr = (r.get("address_line") or "").replace(",", " ").strip()
-            city = (r.get("city") or "").replace(",", " ").strip()
-            zipc = (r.get("zipcode") or "").split()[0].strip()
-            if op_id and addr and city:
-                csv_lines.append(f"{op_id},{addr},{city},TX,{zipc}")
-        if csv_lines:
-            try:
-                boundary = "----FraudMapCensusBoundary"
-                body = (
-                    f"--{boundary}\r\n"
-                    f'Content-Disposition: form-data; name="benchmark"\r\n\r\nPublic_AR_Current\r\n'
-                    f"--{boundary}\r\n"
-                    f'Content-Disposition: form-data; name="addressFile"; filename="tx.csv"\r\n'
-                    f"Content-Type: text/csv\r\n\r\n"
-                    + "\n".join(csv_lines)
-                    + f"\r\n--{boundary}--\r\n"
-                ).encode("utf-8")
-                req = urllib.request.Request(
-                    "https://geocoding.geo.census.gov/geocoder/locations/addressbatch",
-                    data=body,
-                    headers={
-                        "Content-Type": f"multipart/form-data; boundary={boundary}",
-                        "User-Agent": "fraud-map-etl/1.0",
-                    },
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=45) as resp:
-                    text = resp.read().decode("utf-8", "ignore")
-                for line in text.splitlines():
-                    parts = [p.strip().strip('"') for p in line.split('","')]
-                    if len(parts) >= 6 and parts[2] == "Match" and "," in parts[5]:
-                        lng_s, lat_s = parts[5].split(",", 1)
-                        lat_v, lng_v = safe_float(lat_s), safe_float(lng_s)
-                        if lat_v is not None and lng_v is not None:
-                            geocoded[parts[0]] = (lat_v, lng_v)
-            except Exception as exc:
-                print(f"  [TX] Warning during Census batch geocode: {exc}")
+        geocoded.update(census_batch_geocode(need_geo))
 
     out: list[dict[str, Any]] = []
     for r in candidates:
@@ -550,11 +686,12 @@ def ingest_texas(limit: int = 160) -> list[dict[str, Any]]:
         if "Meals Provided" in str(r.get("programs_provided") or ""):
             programs.append("Meals Provided / Potential CACFP")
 
+        op_num = str(r.get("operation_number") or op_id)
         out.append({
             "id": f"TX-{op_id}",
             "name": (r.get("operation_name") or "Unnamed Center").strip(),
             "legalName": (r.get("administrator_director_name") or "").strip(),
-            "licenseNumber": str(r.get("operation_number") or op_id),
+            "licenseNumber": op_num,
             "facilityType": r.get("operation_type") or "Licensed Center",
             "licenseStatus": status,
             "address": (r.get("address_line") or "").strip(),
@@ -567,6 +704,7 @@ def ingest_texas(limit: int = 160) -> list[dict[str, Any]]:
             "phone": (r.get("phone_number") or "").strip(),
             "website": (r.get("website_address") or "").strip(),
             "capacity": safe_int(r.get("total_capacity")),
+            "capacityBreakdown": str(r.get("licensed_to_serve_ages") or "").strip(),
             "acceptsSubsidy": True,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": programs,
@@ -578,7 +716,7 @@ def ingest_texas(limit: int = 160) -> list[dict[str, Any]]:
             "temporarilyClosed": str(r.get("temporarily_closed") or "").upper() == "YES",
             "coverageTier": "tier1_full",
             "sourceName": "TX HHSC Child Care Regulation Open Data",
-            "sourceUrl": "https://data.texas.gov/resource/bc5r-88dy",
+            "sourceUrl": f"https://data.texas.gov/resource/bc5r-88dy.json?operation_number={urllib.parse.quote(op_num)}",
         })
     print(f"  [TX] Ingested {len(out)} geocoded subsidy-eligible centers")
     return out
@@ -586,7 +724,7 @@ def ingest_texas(limit: int = 160) -> list[dict[str, Any]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest Tier 1 US childcare open-data feeds.")
-    parser.add_argument("--per-state", type=int, default=140, help="Max centers per Tier 1 state (default: 140)")
+    parser.add_argument("--per-state", type=int, default=75, help="Max centers per Tier 1 state (default: 75)")
     parser.add_argument("--out-dir", type=str, default="data", help="Output directory")
     args = parser.parse_args()
 
@@ -598,6 +736,7 @@ def main() -> None:
         ingest_pennsylvania,
         ingest_new_york,
         ingest_washington,
+        ingest_colorado,
         ingest_vermont,
     ):
         try:
@@ -616,13 +755,16 @@ def main() -> None:
     (out_dir / "state_summaries.json").write_text(json.dumps(summaries, indent=2), encoding="utf-8")
 
     tiers = defaultdict(int)
+    states_seen = defaultdict(int)
     for x in scored:
         tiers[x["riskTier"]] += 1
-    print(f"Done! Wrote {len(scored)} facilities and {len(summaries)} state summaries to {out_dir}/")
+        states_seen[x["state"]] += 1
+    print(f"Done! Wrote {len(scored)} facilities across {len(states_seen)} states ({dict(states_seen)})")
     print(f"Risk tier distribution: {dict(tiers)}")
-    print("Top 5 highest-scoring audit leads:")
-    for top in scored[:5]:
-        print(f"  [{top['state']}] {top['compositeScore']:5.1f} ({top['riskTier']}) | {top['name']} — {top['address']}, {top['city']}")
+    print("Top 10 highest-scoring audit leads:")
+    for top in scored[:10]:
+        fund_str = f"${top['estimatedAnnualFunding']:,.0f}/yr" if top["estimatedAnnualFunding"] > 0 else f"Est. max ${top['estimatedSubsidyExposure']:,.0f}/yr"
+        print(f"  [{top['state']}] {top['compositeScore']:5.1f} ({top['riskTier']}) | Cap {top['capacity']:3d} | {fund_str:22s} | {top['name']}")
 
 
 if __name__ == "__main__":

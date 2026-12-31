@@ -1,11 +1,23 @@
 import React, { useState } from 'react';
-import { Search, SlidersHorizontal, RotateCcw, Building2, AlertCircle, DollarSign, Globe, Phone } from 'lucide-react';
+import {
+  Search,
+  SlidersHorizontal,
+  RotateCcw,
+  Building2,
+  AlertCircle,
+  DollarSign,
+  Globe,
+  Phone,
+  Users,
+  ArrowUpDown,
+} from 'lucide-react';
 import {
   DEFAULT_PILLAR_WEIGHTS,
   type Facility,
   type FilterState,
   type PillarWeights,
   type RiskTier,
+  type SortMode,
   type StateSummary,
 } from '../types';
 
@@ -19,6 +31,7 @@ interface FilterSidebarProps {
   weights: PillarWeights;
   states: StateSummary[];
   facilities: ScoredFacility[];
+  totalFacilityCount: number;
   selectedId: string | null;
   onFiltersChange: (next: FilterState) => void;
   onWeightsChange: (next: PillarWeights) => void;
@@ -42,11 +55,18 @@ const PILLAR_LABELS: { key: keyof PillarWeights; label: string }[] = [
   { key: 'crosscheck', label: 'Compounding Cross-Checks' },
 ];
 
+function formatCompactMoney(amount: number): string {
+  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(2)}M`;
+  if (amount >= 1_000) return `$${Math.round(amount / 1_000)}k`;
+  return `$${Math.round(amount)}`;
+}
+
 export function FilterSidebar({
   filters,
   weights,
   states,
   facilities,
+  totalFacilityCount,
   selectedId,
   onFiltersChange,
   onWeightsChange,
@@ -55,33 +75,86 @@ export function FilterSidebar({
 }: FilterSidebarProps) {
   const [showWeights, setShowWeights] = useState(false);
 
+  const liveStates = states
+    .filter((s) => s.facilityCount > 0)
+    .sort((a, b) => b.facilityCount - a.facilityCount || a.state.localeCompare(b.state));
+
   const sortedStates = [...states].sort((a, b) => {
     if (b.facilityCount !== a.facilityCount) return b.facilityCount - a.facilityCount;
     return a.stateName.localeCompare(b.stateName);
   });
 
   return (
-    <aside className="w-full lg:w-[360px] xl:w-[390px] flex-shrink-0 border-r border-slate-800 bg-slate-900/95 flex flex-col h-full overflow-hidden">
+    <aside className="w-full lg:w-[375px] xl:w-[405px] flex-shrink-0 border-r border-slate-800 bg-slate-900/95 flex flex-col h-full overflow-hidden">
       {/* Controls Header */}
-      <div className="p-3.5 border-b border-slate-800 space-y-3 overflow-y-auto max-h-[54%] flex-shrink-0">
-        {/* State Selector */}
+      <div className="p-3.5 border-b border-slate-800 space-y-2.5 overflow-y-auto max-h-[56%] flex-shrink-0">
+        {/* 1-Click Live States Quick Chips */}
         <div>
-          <label htmlFor="state-filter" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            US Jurisdiction (50 States + DC)
-          </label>
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <span>Live Tier-1 States ({liveStates.length})</span>
+            <span className="text-[10px] font-normal text-slate-500">51 tracked nationwide</span>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            <button
+              type="button"
+              onClick={() => onSelectState('ALL')}
+              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                filters.state === 'ALL'
+                  ? 'bg-sky-600 text-white border-sky-400'
+                  : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+              }`}
+            >
+              All US ({totalFacilityCount})
+            </button>
+            {liveStates.map((st) => (
+              <button
+                key={st.state}
+                type="button"
+                onClick={() => onSelectState(st.state)}
+                title={`${st.stateName}: ${st.facilityCount} live centers (${st.dataDifficulty})`}
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                  filters.state === st.state
+                    ? 'bg-sky-600 text-white border-sky-400'
+                    : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-sky-500/60'
+                }`}
+              >
+                {st.state} <span className="opacity-70">{st.facilityCount}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* All 50 States + DC Dropdown & Sort */}
+        <div className="grid grid-cols-2 gap-1.5">
           <select
-            id="state-filter"
+            aria-label="Filter by US state"
             value={filters.state}
             onChange={(e) => onSelectState(e.target.value)}
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500"
+            className="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-sky-500"
           >
-            <option value="ALL">All United States ({facilities.length} matched)</option>
+            <option value="ALL">All 50 States + DC</option>
             {sortedStates.map((st) => (
               <option key={st.state} value={st.state}>
-                {st.stateName} ({st.state}) — {st.facilityCount > 0 ? `${st.facilityCount} live` : 'FOIA / Import Ready'}
+                {st.state} — {st.stateName} ({st.facilityCount > 0 ? `${st.facilityCount} live` : 'FOIA'})
               </option>
             ))}
           </select>
+
+          <div className="relative flex items-center">
+            <ArrowUpDown className="w-3 h-3 text-slate-400 absolute left-2 pointer-events-none" />
+            <select
+              aria-label="Sort priority leads"
+              value={filters.sortBy}
+              onChange={(e) => onFiltersChange({ ...filters, sortBy: e.target.value as SortMode })}
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 pl-6 pr-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-sky-500"
+            >
+              <option value="score">Sort: Anomaly Score</option>
+              <option value="verifiedFunding">Sort: Verified Funding $</option>
+              <option value="subsidyExposure">Sort: Est. Max Subsidy $</option>
+              <option value="capacity">Sort: Max Child Capacity</option>
+              <option value="violations">Sort: Violation Count</option>
+            </select>
+          </div>
         </div>
 
         {/* Search */}
@@ -92,7 +165,7 @@ export function FilterSidebar({
             value={filters.search}
             onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
             placeholder="Search daycare, street, city, license #..."
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 pl-8 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+            className="w-full rounded-lg bg-slate-950 border border-slate-700 pl-8 pr-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
           />
         </div>
 
@@ -203,7 +276,7 @@ export function FilterSidebar({
           </button>
 
           {showWeights && (
-            <div className="mt-2.5 space-y-2 bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
+            <div className="mt-2 space-y-2 bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
               {PILLAR_LABELS.map(({ key, label }) => (
                 <div key={key} className="space-y-0.5">
                   <div className="flex justify-between text-[11px]">
@@ -243,7 +316,7 @@ export function FilterSidebar({
       <div className="flex-1 overflow-y-auto divide-y divide-slate-800/70">
         {facilities.length === 0 ? (
           <div className="p-6 text-center text-xs text-slate-400">
-            No facilities match the active filters. Try selecting another state or relaxing a flag toggle.
+            No facilities match the active filters. Try selecting another state chip above or relaxing a toggle.
           </div>
         ) : (
           facilities.slice(0, 150).map((fac) => {
@@ -261,8 +334,13 @@ export function FilterSidebar({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">{fac.name}</div>
-                    <div className="text-[11px] text-slate-400 truncate">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-800 text-sky-300 flex-shrink-0">
+                        {fac.state}
+                      </span>
+                      <span className="text-xs font-semibold text-white truncate">{fac.name}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 truncate mt-0.5">
                       {fac.address}, {fac.city}, {fac.state}
                     </div>
                   </div>
@@ -273,17 +351,29 @@ export function FilterSidebar({
                   </span>
                 </div>
 
+                {/* Capacity + Funding + Risk Badges */}
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
-                  {fac.acceptsSubsidy && (
-                    <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                      Gov Funded
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 font-medium">
+                    <Users className="w-2.5 h-2.5 text-sky-400" />
+                    {fac.capacity > 0 ? `${fac.capacity} kids` : 'Cap N/A'}
+                  </span>
+
+                  {fac.estimatedAnnualFunding > 0 ? (
+                    <span
+                      className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold"
+                      title="Verified reported government grant disbursement"
+                    >
+                      {formatCompactMoney(fac.estimatedAnnualFunding)}/yr grant
                     </span>
-                  )}
-                  {fac.estimatedAnnualFunding > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                      ${Math.round(fac.estimatedAnnualFunding).toLocaleString()}
+                  ) : fac.estimatedSubsidyExposure && fac.estimatedSubsidyExposure > 0 ? (
+                    <span
+                      className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30"
+                      title="Estimated maximum annual subsidy exposure at state CCDF rate"
+                    >
+                      Est. {formatCompactMoney(fac.estimatedSubsidyExposure)}/yr max
                     </span>
-                  )}
+                  ) : null}
+
                   {fac.violationCount > 0 && (
                     <span className="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30">
                       {fac.violationCount} citations
@@ -291,12 +381,7 @@ export function FilterSidebar({
                   )}
                   {fac.coLocatedCount >= 2 && (
                     <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                      {fac.coLocatedCount} at 1 address
-                    </span>
-                  )}
-                  {fac.sharedPhoneCount >= 2 && (
-                    <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
-                      Shared phone
+                      {fac.coLocatedCount} at 1 addr
                     </span>
                   )}
                 </div>

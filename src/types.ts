@@ -1,5 +1,6 @@
 export type RiskTier = 'low' | 'elevated' | 'high' | 'critical';
 export type CoverageTier = 'tier1_full' | 'tier2_licensing' | 'tier3_baseline' | 'pending';
+export type SortMode = 'score' | 'verifiedFunding' | 'subsidyExposure' | 'capacity' | 'violations';
 
 export interface PillarScores {
   funding: number;
@@ -14,6 +15,12 @@ export interface RiskSignal {
   pillar: keyof PillarScores;
   severity: 'info' | 'medium' | 'high' | 'critical';
   label: string;
+}
+
+export interface CitationLink {
+  category: 'licensing' | 'portal' | 'funding' | 'business' | 'irs' | 'healthcare';
+  label: string;
+  url: string;
 }
 
 export interface Facility {
@@ -35,8 +42,13 @@ export interface Facility {
   phone: string;
   website: string;
   capacity: number;
+  capacityBreakdown?: string;
   acceptsSubsidy: boolean;
   estimatedAnnualFunding: number;
+  verifiedTotalFunding?: number;
+  fundingFiscalYear?: string;
+  estimatedSubsidyExposure?: number;
+  stateAvgCcdfRate?: number;
   fundingPrograms: string[];
   lastInspectionDate: string;
   inspectionCount: number;
@@ -58,6 +70,7 @@ export interface Facility {
   coverageTier: CoverageTier;
   pillarScores: PillarScores;
   signals: RiskSignal[];
+  citations?: CitationLink[];
   sourceName: string;
   sourceUrl: string;
   updatedAt: string;
@@ -79,10 +92,13 @@ export interface StateSummary {
   multiAddressClusters: number;
   totalCapacity: number;
   totalVerifiedFunding?: number;
+  totalSubsidyExposure?: number;
+  avgAnnualCcdfPerSlot?: number;
   minIndoorSqFtPerChild: number;
   minOutdoorSqFtPerChild: number;
   inspectionCadenceMonths: number;
   portalUrl: string;
+  sosUrl?: string;
   foiaStatute: string;
   updatedAt: string;
 }
@@ -116,8 +132,9 @@ export interface PillarWeights {
 }
 
 export interface FilterState {
-  state: string; // 'ALL' or 2-letter state code
+  state: string;
   search: string;
+  sortBy: SortMode;
   minScore: number;
   onlySubsidy: boolean;
   onlyMultiAddress: boolean;
@@ -157,8 +174,8 @@ export function recomputeScore(scores: PillarScores, weights: PillarWeights): nu
 }
 
 export function tierForScore(score: number): RiskTier {
-  if (score >= 65) return 'critical';
-  if (score >= 45) return 'high';
-  if (score >= 25) return 'elevated';
+  if (score >= 60) return 'critical';
+  if (score >= 42) return 'high';
+  if (score >= 24) return 'elevated';
   return 'low';
 }

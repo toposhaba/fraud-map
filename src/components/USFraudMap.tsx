@@ -26,6 +26,13 @@ const TIER_COLORS: Record<RiskTier, { bg: string; border: string; glyph: string 
   low: { bg: '#10b981', border: '#065f46', glyph: '#ffffff' },
 };
 
+interface BoundsBox {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+}
+
 function MapCameraController({
   selectedFacility,
   selectedState,
@@ -77,6 +84,7 @@ export function USFraudMap({
 
   const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'hybrid' | 'satellite'>('roadmap');
   const [zoom, setZoom] = useState<number>(4);
+  const [bounds, setBounds] = useState<BoundsBox | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -102,8 +110,16 @@ export function USFraudMap({
   }
 
   const showStateOverview = selectedState === 'ALL' && zoom <= 5;
-  // Cap visible DOM markers for crisp 60fps rendering while prioritizing highest risk leads
-  const visibleFacilities = facilities.slice(0, 260);
+  const liveStatesCount = states.filter((s) => s.facilityCount > 0).length;
+
+  // Viewport-aware pin selection so panning to ANY state always shows that region's pins
+  const inViewport =
+    bounds && !showStateOverview
+      ? facilities.filter(
+          (f) => f.lat <= bounds.north && f.lat >= bounds.south && f.lng <= bounds.east && f.lng >= bounds.west
+        )
+      : facilities;
+  const visibleFacilities = (inViewport.length > 0 ? inViewport : facilities).slice(0, 260);
 
   return (
     <div className="relative w-full h-full min-h-[420px]">
@@ -127,7 +143,11 @@ export function USFraudMap({
           ))}
         </div>
 
-        {selectedState !== 'ALL' && (
+        {showStateOverview ? (
+          <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-sky-500/40 text-xs text-sky-200 shadow-lg">
+            <strong>{liveStatesCount} Live States</strong> mapped across the US · Click any highlighted state bubble to inspect centers
+          </div>
+        ) : (
           <button
             type="button"
             onClick={() => {
@@ -137,7 +157,7 @@ export function USFraudMap({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 text-xs font-medium text-slate-200 hover:text-white shadow-lg cursor-pointer"
           >
             <Compass className="w-3.5 h-3.5 text-sky-400" />
-            <span>Reset to Full US</span>
+            <span>Back to Full US Map</span>
           </button>
         )}
       </div>
@@ -145,10 +165,10 @@ export function USFraudMap({
       {/* Legend */}
       <div className="absolute bottom-4 left-3 z-20 rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 px-3 py-2 text-[11px] text-slate-200 shadow-lg flex flex-wrap items-center gap-3">
         <span className="font-semibold text-slate-400">Anomaly Tier:</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600" />Critical (65+)</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500" />High (45–64)</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-yellow-500" />Elevated (25–44)</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />Low (&lt;25)</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600" />Critical (60+)</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500" />High (42–59)</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-yellow-500" />Elevated (24–41)</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />Low (&lt;24)</span>
       </div>
 
       <APIProvider apiKey={apiKey} language="en" region="US">
@@ -162,9 +182,9 @@ export function USFraudMap({
           streetViewControl={true}
           mapTypeControl={false}
           fullscreenControl={false}
-          onZoomChanged={(ev) => {
-            const z = ev.detail.zoom;
-            if (typeof z === 'number') setZoom(z);
+          onCameraChanged={(ev) => {
+            if (typeof ev.detail.zoom === 'number') setZoom(ev.detail.zoom);
+            if (ev.detail.bounds) setBounds(ev.detail.bounds);
           }}
           style={{ width: '100%', height: '100%' }}
         >
@@ -182,21 +202,25 @@ export function USFraudMap({
                 <AdvancedMarker
                   key={`state-${st.state}`}
                   position={{ lat: st.lat, lng: st.lng }}
-                  title={`${st.stateName}: ${st.facilityCount} live facilities`}
+                  title={
+                    hasLive
+                      ? `${st.stateName}: ${st.facilityCount} live centers · ${st.totalCapacity.toLocaleString()} licensed slots`
+                      : `${st.stateName}: Pending Tier 2/3 adapter (FOIA ready)`
+                  }
                   onClick={() => onSelectState(st.state)}
                 >
                   <div
-                    className={`px-2 py-1 rounded-full text-[11px] font-bold shadow-md border transition hover:scale-110 cursor-pointer flex items-center gap-1 ${
+                    className={`rounded-full font-bold shadow-md border transition hover:scale-110 cursor-pointer flex items-center gap-1 ${
                       hasLive
                         ? st.highCount + st.criticalCount > 0
-                          ? 'bg-orange-600/95 text-white border-orange-300'
-                          : 'bg-sky-600/95 text-white border-sky-300'
-                        : 'bg-slate-900/80 text-slate-400 border-slate-600/70'
+                          ? 'px-2.5 py-1 text-xs bg-orange-600/95 text-white border-orange-200 ring-2 ring-orange-400/40'
+                          : 'px-2.5 py-1 text-xs bg-sky-600/95 text-white border-sky-200 ring-2 ring-sky-400/40'
+                        : 'px-1.5 py-0.5 text-[10px] bg-slate-900/75 text-slate-400 border-slate-600/60'
                     }`}
                   >
                     <span>{st.state}</span>
                     {hasLive && (
-                      <span className="text-[10px] opacity-90 bg-black/25 px-1 rounded">
+                      <span className="text-[10px] bg-black/30 px-1.5 rounded-full">
                         {st.facilityCount}
                       </span>
                     )}
@@ -214,7 +238,7 @@ export function USFraudMap({
                 <AdvancedMarker
                   key={fac.id}
                   position={{ lat: fac.lat, lng: fac.lng }}
-                  title={`${fac.name} (Score ${fac.liveScore.toFixed(0)})`}
+                  title={`${fac.name} (${fac.state}) — Cap ${fac.capacity} · Score ${fac.liveScore.toFixed(0)}`}
                   onClick={() => onSelectFacility(fac)}
                 >
                   <Pin
@@ -233,16 +257,25 @@ export function USFraudMap({
               position={{ lat: selectedFacility.lat, lng: selectedFacility.lng }}
               onCloseClick={() => onSelectFacility(null)}
             >
-              <div className="text-slate-900 max-w-[240px] space-y-1 p-0.5">
+              <div className="text-slate-900 max-w-[260px] space-y-1 p-0.5">
                 <div className="font-bold text-xs leading-snug">{selectedFacility.name}</div>
                 <div className="text-[11px] text-slate-600">
                   {selectedFacility.address}, {selectedFacility.city}, {selectedFacility.state}
                 </div>
-                <div className="flex items-center gap-2 pt-1 text-[11px]">
-                  <span className="font-semibold">Anomaly Score: {selectedFacility.liveScore.toFixed(1)}</span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-1 text-[11px]">
+                  <span className="font-semibold">Score: {selectedFacility.liveScore.toFixed(1)}</span>
                   <span>·</span>
-                  <span>Cap: {selectedFacility.capacity || 'N/A'}</span>
+                  <span className="font-semibold">Capacity: {selectedFacility.capacity || 'N/A'} kids</span>
                 </div>
+                {selectedFacility.estimatedAnnualFunding > 0 ? (
+                  <div className="text-[11px] font-semibold text-emerald-700">
+                    Verified Grant: ${Math.round(selectedFacility.estimatedAnnualFunding).toLocaleString()}/yr
+                  </div>
+                ) : selectedFacility.estimatedSubsidyExposure && selectedFacility.estimatedSubsidyExposure > 0 ? (
+                  <div className="text-[11px] text-sky-700">
+                    Est. Max Subsidy: ~${Math.round(selectedFacility.estimatedSubsidyExposure).toLocaleString()}/yr
+                  </div>
+                ) : null}
               </div>
             </InfoWindow>
           )}
