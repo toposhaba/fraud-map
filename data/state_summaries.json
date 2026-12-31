@@ -23,7 +23,7 @@
     "totalCapacity": 13572,
     "totalVerifiedFunding": 16735703.7,
     "totalSubsidyExposure": 211723200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "DE",
@@ -42,14 +42,14 @@
     "facilityCount": 50,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 20,
-    "lowCount": 30,
-    "avgScore": 16.4,
+    "elevatedCount": 2,
+    "lowCount": 48,
+    "avgScore": 3.3,
     "multiAddressClusters": 0,
-    "totalCapacity": 8230,
+    "totalCapacity": 9928,
     "totalVerifiedFunding": 0.0,
-    "totalSubsidyExposure": 92176000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "totalSubsidyExposure": 111193600.0,
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "TX",
@@ -75,7 +75,7 @@
     "totalCapacity": 16540,
     "totalVerifiedFunding": 36010596.0,
     "totalSubsidyExposure": 142244000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "PA",
@@ -94,14 +94,14 @@
     "facilityCount": 50,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 9,
-    "lowCount": 41,
-    "avgScore": 20.3,
+    "elevatedCount": 10,
+    "lowCount": 40,
+    "avgScore": 20.4,
     "multiAddressClusters": 0,
-    "totalCapacity": 7026,
+    "totalCapacity": 7256,
     "totalVerifiedFunding": 0.0,
-    "totalSubsidyExposure": 80096400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "totalSubsidyExposure": 82718400.0,
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "NY",
@@ -122,12 +122,12 @@
     "highCount": 0,
     "elevatedCount": 0,
     "lowCount": 50,
-    "avgScore": 16.5,
+    "avgScore": 16.2,
     "multiAddressClusters": 0,
-    "totalCapacity": 13990,
+    "totalCapacity": 14163,
     "totalVerifiedFunding": 0.0,
-    "totalSubsidyExposure": 106416000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "totalSubsidyExposure": 103996800.0,
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "WA",
@@ -153,7 +153,7 @@
     "totalCapacity": 5071,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 66937200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "CO",
@@ -169,17 +169,17 @@
     "portalUrl": "https://www.coloradoshines.com/",
     "sosUrl": "https://www.sos.state.co.us/biz/BusinessEntityCriteriaExt.do",
     "foiaStatute": "Colorado Open Records Act (C.R.S. \u00a7 24-72-201)",
-    "facilityCount": 45,
+    "facilityCount": 49,
     "criticalCount": 0,
-    "highCount": 0,
-    "elevatedCount": 38,
-    "lowCount": 7,
-    "avgScore": 26.2,
+    "highCount": 1,
+    "elevatedCount": 45,
+    "lowCount": 3,
+    "avgScore": 30.6,
     "multiAddressClusters": 0,
-    "totalCapacity": 10354,
-    "totalVerifiedFunding": 0.0,
-    "totalSubsidyExposure": 119071000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "totalCapacity": 9352,
+    "totalVerifiedFunding": 22499517.48,
+    "totalSubsidyExposure": 107548000.0,
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "VT",
@@ -205,7 +205,7 @@
     "totalCapacity": 4519,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "MN",
@@ -231,7 +231,7 @@
     "totalCapacity": 8151,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 110038500.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "NJ",
@@ -257,7 +257,7 @@
     "totalCapacity": 18184,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 232755200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "CA",
@@ -283,7 +283,7 @@
     "totalCapacity": 4897,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 72475600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "FL",
@@ -309,7 +309,7 @@
     "totalCapacity": 12865,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 108066000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "IL",
@@ -327,15 +327,15 @@
     "foiaStatute": "Illinois FOIA (5 ILCS 140)",
     "facilityCount": 40,
     "criticalCount": 0,
-    "highCount": 2,
-    "elevatedCount": 23,
-    "lowCount": 15,
-    "avgScore": 20.3,
+    "highCount": 0,
+    "elevatedCount": 2,
+    "lowCount": 38,
+    "avgScore": 13.7,
     "multiAddressClusters": 0,
-    "totalCapacity": 2600,
+    "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
-    "totalSubsidyExposure": 30160000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "totalSubsidyExposure": 0.0,
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "OH",
@@ -361,7 +361,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "GA",
@@ -387,7 +387,7 @@
     "totalCapacity": 5760,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 47232000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "NC",
@@ -413,7 +413,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "MI",
@@ -439,7 +439,7 @@
     "totalCapacity": 6879,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 67414200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "VA",
@@ -465,7 +465,7 @@
     "totalCapacity": 4520,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 50624000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "AZ",
@@ -491,7 +491,7 @@
     "totalCapacity": 7012,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 67315200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "TN",
@@ -517,7 +517,7 @@
     "totalCapacity": 4967,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 42219500.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "IN",
@@ -543,7 +543,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "MO",
@@ -569,7 +569,7 @@
     "totalCapacity": 5099,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 44871200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "MD",
@@ -595,7 +595,7 @@
     "totalCapacity": 4999,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 61987600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "WI",
@@ -621,7 +621,7 @@
     "totalCapacity": 4257,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 45124200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "CT",
@@ -640,14 +640,14 @@
     "facilityCount": 50,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 3,
-    "lowCount": 47,
-    "avgScore": 15.9,
+    "elevatedCount": 12,
+    "lowCount": 38,
+    "avgScore": 18.0,
     "multiAddressClusters": 0,
-    "totalCapacity": 2250,
+    "totalCapacity": 4749,
     "totalVerifiedFunding": 0.0,
-    "totalSubsidyExposure": 30150000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "totalSubsidyExposure": 63636600.0,
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "AL",
@@ -673,7 +673,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "AK",
@@ -699,7 +699,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "AR",
@@ -725,7 +725,7 @@
     "totalCapacity": 5293,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 41285400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "DC",
@@ -751,7 +751,7 @@
     "totalCapacity": 2722,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 44469600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "HI",
@@ -777,7 +777,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "ID",
@@ -803,7 +803,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "IA",
@@ -829,7 +829,7 @@
     "totalCapacity": 5156,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 45888400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "KS",
@@ -855,7 +855,7 @@
     "totalCapacity": 2383,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 21447000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "KY",
@@ -881,7 +881,7 @@
     "totalCapacity": 3914,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 32877600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "LA",
@@ -907,7 +907,7 @@
     "totalCapacity": 5188,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 42541600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "ME",
@@ -933,7 +933,7 @@
     "totalCapacity": 2462,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 27574400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "MS",
@@ -959,7 +959,7 @@
     "totalCapacity": 3560,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 25632000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "MT",
@@ -985,7 +985,7 @@
     "totalCapacity": 1554,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 14296800.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "NE",
@@ -1011,7 +1011,7 @@
     "totalCapacity": 4032,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 36691200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "NV",
@@ -1037,7 +1037,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "NH",
@@ -1063,7 +1063,7 @@
     "totalCapacity": 3505,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 40658000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "NM",
@@ -1089,7 +1089,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "ND",
@@ -1115,7 +1115,7 @@
     "totalCapacity": 1375,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 11205000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "OK",
@@ -1141,7 +1141,7 @@
     "totalCapacity": 5444,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 45729600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "OR",
@@ -1167,7 +1167,7 @@
     "totalCapacity": 5011,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 61134200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "RI",
@@ -1193,7 +1193,7 @@
     "totalCapacity": 2323,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 28805200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "SC",
@@ -1219,7 +1219,7 @@
     "totalCapacity": 6535,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 53587000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "SD",
@@ -1245,7 +1245,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "UT",
@@ -1271,7 +1271,7 @@
     "totalCapacity": 6283,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 59060200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "WV",
@@ -1297,7 +1297,7 @@
     "totalCapacity": 3069,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 25165800.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   },
   {
     "state": "WY",
@@ -1323,6 +1323,6 @@
     "totalCapacity": 960,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 7242400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2026-12-31T20:43:28Z"
   }
 ]
