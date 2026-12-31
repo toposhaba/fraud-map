@@ -2,10 +2,13 @@
 
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scoring import build_state_summaries, normalize_address, normalize_building_address, normalize_phone, score_facilities
+import ingest_tier1
+from scoring import build_state_summaries, extract_high_risk_hits, normalize_address, normalize_building_address, normalize_phone, score_facilities
+from seed_firestore import find_stale_ids
 
 
 class ScoringEngineTests(unittest.TestCase):
@@ -173,6 +176,53 @@ class ScoringEngineTests(unittest.TestCase):
         self.assertFalse(ghost["childrenObservedInInspection"])
         self.assertIn(ghost["riskTier"], ("high", "critical"))
         self.assertGreater(ghost["compositeScore"], operating["compositeScore"] + 30)
+
+    def test_routine_inspection_text_is_not_a_ghost_indicator(self):
+        for text in (
+            "3. MANAGEMENT, FOOD EMPLOYEE AND CONDITIONAL EMPLOYEE; KNOWLEDGE, RESPONSIBILITIES AND REPORTING",
+            "Classroom had 10 children with one staff member",
+            "No children were injured",
+            "Refrigerator not operating at required temperature",
+            "Stained suspended ceiling tiles",
+            "Keep children indoors in adverse weather",
+            "Both staff members were placed on a strict probation period",
+            "Police officers were denied access to video footage",
+        ):
+            self.assertEqual(extract_high_risk_hits([text]), [], text)
+
+    def test_real_ghost_and_enforcement_text_is_still_flagged(self):
+        for text in (
+            "Conditional restrictions active on permit",
+            "License placed on probation",
+            "Probationary license issued",
+            "Inspector was denied access to the building",
+            "Adverse enforcement action recorded",
+            "License was suspended",
+            "License revoked",
+            "0 children present at time of visit",
+            "No children present",
+            "Facility was not operating",
+            "PA OCDEL Negative Sanction: yes",
+        ):
+            self.assertEqual(len(extract_high_risk_hits([text])), 1, text)
+
+    def test_delaware_center_without_citations_is_not_called_uninspected(self):
+        """The DE feed lists only non-compliance, so no rows means no citations on file."""
+        provider = {
+            "resource_id": "1", "resource_name": "Clean Center", "capacity": "80",
+            "financial_arrangements": "Purchase of Care", "phone_number": "3025550100",
+            "site_street_address": "1 Main St", "site_city": "Dover",
+            "geocoded_location": {"coordinates": [-75.5, 39.1]},
+        }
+        with mock.patch.object(ingest_tier1, "fetch_json", side_effect=[[], [provider]]):
+            scored = score_facilities(ingest_tier1.ingest_delaware(limit=1))[0]
+        self.assertEqual(scored["inspectionCount"], -1)
+        self.assertFalse([s for s in scored["signals"] if "inspection" in s["label"].lower()])
+
+    def test_prune_selects_only_stale_and_refuses_truncated_dataset(self):
+        self.assertEqual(find_stale_ids({"A", "B", "C"}, {"A", "B", "NEW"}), ["C"])
+        with self.assertRaises(RuntimeError):
+            find_stale_ids({"A", "B", "C"}, {"A"})
 
 
 if __name__ == "__main__":

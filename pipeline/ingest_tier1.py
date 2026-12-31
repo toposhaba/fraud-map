@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scoring import build_state_summaries, score_facilities  # noqa: E402
+from scoring import build_state_summaries, extract_high_risk_hits, score_facilities  # noqa: E402
 
 
 def fetch_json(url: str, timeout: int = 25) -> list[dict[str, Any]]:
@@ -205,7 +205,7 @@ def ingest_delaware(limit: int = 75) -> list[dict[str, Any]]:
     """DE Licensed Centers joined with Unannounced Compliance Violations & CACFP/Purchase of Care."""
     print("[DE] Fetching licensed centers + compliance inspection violations...")
     comp_url = "https://data.delaware.gov/resource/wb83-pkcv.json?" + urllib.parse.urlencode({
-        "$limit": 6000,
+        "$limit": 50000,
         "$order": "provider_action_date_of_visit DESC",
     })
     viols_by_lic: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -223,15 +223,19 @@ def ingest_delaware(limit: int = 75) -> list[dict[str, Any]]:
     })
     rows = fetch_json(prov_url)
 
-    def de_ghost_priority(r: dict[str, Any]) -> tuple[int, int, int]:
+    # The compliance feed lists only non-compliance findings, so a center with no rows has no
+    # citations on file. It does NOT mean the center was never inspected.
+    def de_ghost_priority(r: dict[str, Any]) -> tuple[int, int]:
         lic_id = str(r.get("resource_id") or "").strip()
         fin_s = str(r.get("financial_arrangements") or "")
         has_sub = 1 if ("Purchase of Care" in fin_s or "Food Program" in fin_s or "CACFP" in fin_s) else 0
         v_list = viols_by_lic.get(lic_id, [])
-        joined = " ".join(str(v.get("facility_visit_regulation_short_description") or "").lower() for v in v_list)
-        has_ghost_kw = 1 if any(k in joined for k in ("no children", "not operating", "no records", "revok", "suspend", "fraud", "denied")) else 0
-        zero_visits_sub = 1 if (has_sub and len(v_list) == 0) else 0
-        return (has_ghost_kw, zero_visits_sub, safe_int(r.get("capacity")) if has_sub else 0)
+        texts = [
+            f"{v.get('facility_visit_regulation_short_description') or ''}: {v.get('facility_visit_regulation_corrective_action_notes') or ''}"
+            for v in v_list
+        ]
+        has_ghost_kw = 1 if extract_high_risk_hits(texts) else 0
+        return (has_ghost_kw, safe_int(r.get("capacity")) if has_sub else 0)
 
     rows.sort(key=de_ghost_priority, reverse=True)
 
@@ -254,10 +258,6 @@ def ingest_delaware(limit: int = 75) -> list[dict[str, Any]]:
 
         v_rows = viols_by_lic.get(lic, [])
         non_comp = [v for v in v_rows if "non-compliance" in str(v.get("facility_regulation_status") or "").lower()]
-        visit_dates = sorted(
-            {str(v.get("provider_action_date_of_visit") or "")[:10] for v in v_rows if v.get("provider_action_date_of_visit")},
-            reverse=True,
-        )
         v_texts = [
             f"{v.get('facility_visit_regulation_short_description', '')}: {v.get('facility_visit_regulation_corrective_action_notes', '')}".strip(": ")
             for v in non_comp[:8]
@@ -294,8 +294,8 @@ def ingest_delaware(limit: int = 75) -> list[dict[str, Any]]:
             "fundingPrograms": programs,
             "fundingSourceLabel": "DE Compliance Reviews & Financial Participation API (wb83-pkcv)",
             "fundingSourceUrl": f"https://data.delaware.gov/resource/wb83-pkcv.json?license_number={urllib.parse.quote(lic)}",
-            "lastInspectionDate": visit_dates[0] if visit_dates else "",
-            "inspectionCount": len(visit_dates),
+            "lastInspectionDate": "",
+            "inspectionCount": None,
             "violationCount": len(non_comp),
             "severeViolationCount": severe,
             "violationTexts": v_texts,
@@ -367,8 +367,8 @@ def ingest_pennsylvania(limit: int = 75) -> list[dict[str, Any]]:
             "fundingPrograms": programs,
             "lastInspectionDate": "",
             "inspectionCount": None,
-            "violationCount": 3 if has_sanction else 0,
-            "severeViolationCount": 2 if has_sanction else 0,
+            "violationCount": 1 if has_sanction else 0,
+            "severeViolationCount": 1 if has_sanction else 0,
             "violationTexts": [f"PA OCDEL Negative Sanction: {sanctions}"] if has_sanction else [],
             "coverageTier": "tier1_full",
             "sourceName": "PA DHS / OCDEL Certified Child Care Listing",
@@ -897,6 +897,7 @@ def ingest_california(limit: int = 55) -> list[dict[str, Any]]:
             "acceptsSubsidy": True,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": ["CA CDSS / CalWORKs / CCDF Eligible"],
+            "subsidyAssumed": True,
             "lastInspectionDate": str(r.get("last_visit_date") or "")[:10],
             "inspectionCount": safe_int(r.get("total_visits")) if r.get("total_visits") is not None else None,
             "violationCount": safe_int(r.get("citation_numbers")) if r.get("citation_numbers") is not None else 0,
@@ -963,14 +964,12 @@ def ingest_connecticut(limit: int = 50) -> list[dict[str, Any]]:
             1 for i in invs
             if any(k in str(i.get("resolutiondescription") or "").lower() for k in ("corrective", "enforcement", "revok", "suspend", "substantiat"))
         )
-        cap = (
-            safe_int(r.get("capacitypreschool"))
-            + safe_int(r.get("capacityinfant"))
-            + safe_int(r.get("capacityschoolage"))
-            + safe_int(r.get("totalcapacity"))
-        )
-        if cap == 0:
-            cap = safe_int(r.get("licensedcapacity")) or 45
+        cap = safe_int(r.get("maximumcapacity"))
+        # Complaint / self-report cases closed with no action are not citations.
+        cited = [
+            i for i in invs
+            if str(i.get("resolutiondescription") or "") in {"Corrective Action Plan", "Referred to Legal Division"}
+        ]
         out.append({
             "id": f"CT-{re.sub(r'[^A-Za-z0-9_-]', '', lic)}",
             "name": (r.get("name") or "Unnamed Center").strip(),
@@ -991,10 +990,12 @@ def ingest_connecticut(limit: int = 50) -> list[dict[str, Any]]:
             "capacityBreakdown": f"{len(invs)} OEC investigations logged",
             "acceptsSubsidy": True,
             "estimatedAnnualFunding": 0.0,
-            "fundingPrograms": ["CT Care 4 Kids (CCDF Subsidy)"],
-            "lastInspectionDate": str(invs[0].get("dateopened") or "")[:10] if invs else "",
-            "inspectionCount": len(invs) if invs else None,
-            "violationCount": len(invs),
+            "fundingPrograms": ["CT Care 4 Kids (CCDF; participation not verified)"],
+            "subsidyAssumed": True,
+            # Case-opened dates are not inspection visits, so no visit history is claimed.
+            "lastInspectionDate": "",
+            "inspectionCount": None,
+            "violationCount": len(cited),
             "severeViolationCount": severe,
             "violationTexts": v_texts,
             "coverageTier": "tier1_full",
@@ -1060,7 +1061,8 @@ def ingest_new_jersey(limit: int = 50) -> list[dict[str, Any]]:
             "capacityBreakdown": f"Ages: {r.get('ages') or 'All'}",
             "acceptsSubsidy": True,
             "estimatedAnnualFunding": 0.0,
-            "fundingPrograms": ["NJ Child Care Assistance Program (CCDF)"],
+            "fundingPrograms": ["NJ Child Care Assistance Program (CCDF; participation not verified)"],
+            "subsidyAssumed": True,
             "lastInspectionDate": "",
             "inspectionCount": None,
             "violationCount": 0,
@@ -1113,7 +1115,8 @@ def ingest_maryland_pg(limit: int = 35) -> list[dict[str, Any]]:
             "capacityBreakdown": "",
             "acceptsSubsidy": True,
             "estimatedAnnualFunding": 0.0,
-            "fundingPrograms": ["MD Child Care Scholarship (CCDF)"],
+            "fundingPrograms": ["MD Child Care Scholarship (CCDF; participation not verified)"],
+            "subsidyAssumed": True,
             "lastInspectionDate": "",
             "inspectionCount": None,
             "violationCount": 0,
@@ -1191,14 +1194,15 @@ def ingest_illinois_chicago(limit: int = 45) -> list[dict[str, Any]]:
             "lng": lng,
             "phone": (r.get("phone_number") or "").strip(),
             "website": "",
-            "capacity": 65,
+            "capacity": 0,  # DFSS feed does not publish licensed capacity
             "capacityBreakdown": f"Program: {prog}",
             "acceptsSubsidy": True,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": [f"Chicago DFSS {prog}", "IL CCAP / Head Start"],
-            "lastInspectionDate": str(fails[0].get("inspection_date") or "")[:10] if fails else "",
-            "inspectionCount": len(fails) if fails else None,
-            "violationCount": len(fails) * 2 if fails else 0,
+            # Only failed health inspections are fetched, so no visit history is claimed.
+            "lastInspectionDate": "",
+            "inspectionCount": None,
+            "violationCount": len(fails),
             "severeViolationCount": len(fails),
             "violationTexts": v_texts,
             "coverageTier": "tier1_full",
@@ -1308,6 +1312,7 @@ def _fetch_hifld_state(st: str, limit: int) -> list[dict[str, Any]]:
             "acceptsSubsidy": True if pop >= 40 else False,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": [f"{st} Licensed Registry (CCDF/Subsidy Eligible Check Required)"] if pop >= 40 else [],
+            "subsidyAssumed": pop >= 40,
             "lastInspectionDate": "",
             "inspectionCount": None,
             "violationCount": 0,

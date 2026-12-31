@@ -32,28 +32,31 @@ STREET_SUFFIXES = {
 }
 
 # True Minnesota-style phantom / ghost-daycare & billing-fraud indicators
-GHOST_FRAUD_VIOLATION_KEYWORDS = [
-    ("no children", "Inspector reported no children present"),
-    ("0 children", "Zero children observed at visit"),
-    ("zero children", "Zero children observed at visit"),
-    ("not operating", "Site reported not operating / no children present"),
-    ("nobody present", "Nobody present during inspection"),
-    ("no one answered", "Locked / no one answered during visit"),
-    ("unable to gain entry", "Inspector unable to gain entry"),
-    ("refused entry", "Refused inspector entry"),
-    ("denied access", "Denied inspector access"),
-    ("vacant", "Facility appeared vacant / empty"),
-    ("falsif", "Potential falsified records / attendance"),
-    ("fraud", "Fraud or billing irregularity noted"),
-    ("overbill", "Overbilling / subsidy billing anomaly"),
-    ("no attendance", "Missing child attendance sign-in logs"),
-    ("missing attendance", "Missing child attendance sign-in logs"),
-    ("no records", "Missing child or enrollment records"),
-    ("revok", "License revocation / suspension action"),
-    ("suspend", "License suspension action"),
-    ("adverse", "Adverse regulatory enforcement action"),
-    ("sanction", "Formal negative regulatory sanction"),
-    ("conditional", "Conditional or probationary license action"),
+# Matched as patterns, not bare substrings: routine inspection text such as "10 children",
+# "conditional employee" (a Chicago food-code heading) or "refrigerator not operating" must not match.
+GHOST_FRAUD_VIOLATION_PATTERNS = [
+    (re.compile(pattern, re.I), label)
+    for pattern, label in (
+        (r"\bno children\b(?!\s+(?:were\s+|was\s+)?(?:harmed|injured|hurt|under|should|shall|may|left))", "Inspector reported no children present"),
+        (r"(?<![\d.,])0 children\b|\bzero children\b", "Zero children observed at visit"),
+        (r"\b(?:site|facility|center|program|provider|day\s?care)\s+(?:is\s+|was\s+|reported\s+)?not operating\b", "Site reported not operating / no children present"),
+        (r"\bnobody present\b", "Nobody present during inspection"),
+        (r"\bno one answered\b", "Locked / no one answered during visit"),
+        (r"\bunable to gain entry\b", "Inspector unable to gain entry"),
+        (r"\brefused entry\b", "Refused inspector entry"),
+        (r"\bdenied access\b(?!\s+to\s+(?:\w+\s+)?(?:video|footage|camera))", "Denied inspector access"),
+        (r"\bvacant\b", "Facility appeared vacant / empty"),
+        (r"\bfalsif", "Potential falsified records / attendance"),
+        (r"\bfraud", "Fraud or billing irregularity noted"),
+        (r"\boverbill", "Overbilling / subsidy billing anomaly"),
+        (r"\b(?:no|missing) attendance\b", "Missing child attendance sign-in logs"),
+        (r"\bno records\b", "Missing child or enrollment records"),
+        (r"\brevo(?:k|cation)", "License revocation / suspension action"),
+        (r"\bsuspen(?:ded|d|sion)\b[^.]{0,30}\b(?:licen[sc]e|permit|operations?)\b|\b(?:licen[sc]e|permit|operations?)\b[^.]{0,30}\bsuspen(?:ded|d|sion)\b", "License suspension action"),
+        (r"\badverse\s+(?:\w+\s+)?action\b", "Adverse regulatory enforcement action"),
+        (r"\bsanction", "Formal negative regulatory sanction"),
+        (r"\bconditional\s+(?:licen[sc]e|permit|restrictions?|approval|registration|status)\b|\bprobation(?:ary)?\s+(?:licen[sc]e|permit|status)\b|\b(?:licen[sc]e|permit|facility|center)\b[^.]{0,30}\bprobation\b", "Conditional or probationary license action"),
+    )
 ]
 
 # Patterns proving state inspectors directly observed live children & operating classrooms
@@ -100,10 +103,9 @@ def normalize_phone(phone: str | None) -> str:
 
 
 def extract_high_risk_hits(texts: list[str]) -> list[str]:
-    joined = " ".join(t.lower() for t in texts if t)
     hits: list[str] = []
-    for kw, label in GHOST_FRAUD_VIOLATION_KEYWORDS:
-        if kw in joined and label not in hits:
+    for pattern, label in GHOST_FRAUD_VIOLATION_PATTERNS:
+        if label not in hits and any(pattern.search(t) for t in texts if t):
             hits.append(label)
     return hits
 
@@ -255,7 +257,12 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if accepts_subsidy:
             p1 += 30.0
             progs = ", ".join(funding_programs) if funding_programs else "State CCDF/CCAP Subsidy"
-            signals.append({"pillar": "funding", "severity": "info", "label": f"Public funding participant ({progs})"})
+            funding_label = (
+                f"Subsidy eligibility assumed, not confirmed in state data ({progs})"
+                if fac.get("subsidyAssumed")
+                else f"Public funding participant ({progs})"
+            )
+            signals.append({"pillar": "funding", "severity": "info", "label": funding_label})
         if len(funding_programs) >= 2:
             p1 += 20.0
             signals.append({"pillar": "funding", "severity": "medium", "label": f"Multi-program public funding stack ({len(funding_programs)} programs)"})

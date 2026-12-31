@@ -23,17 +23,17 @@ Each facility is scored transparently from **0 to 100** across six independent p
 | Pillar | Default Weight | Core Signals |
 | :--- | :---: | :--- |
 | **1. Funding & Subsidy Intensity** | 25% | Accepts CCDF/CCAP vouchers, USDA CACFP food program, Head Start, or documented state grants; dollars per licensed capacity slot vs. state median; multi-program funding stack. |
-| **2. Licensing, Inspections & Violations** | 20% | High/severe deficiency counts, adverse or corrective actions, permit conditions, negative sanctions, inspection gaps exceeding state cadence, and NLP matches on high-risk keywords (`attendance`, `records`, `ratio`, `supervision`, `background`, `maltreatment`, `not operating`). |
+| **2. Licensing, Inspections & Violations** | 20% | High/severe deficiency counts, adverse or corrective actions, permit conditions, negative sanctions, inspection gaps exceeding state cadence (only where the state publishes a full visit log), and pattern matches on ghost-site or enforcement language (no children present, denied entry, falsified or missing attendance records, revoked/suspended/conditional license). Routine classroom citations showing children present count as evidence *against* a ghost site. |
 | **3. Address & Entity Clustering** | 20% | Multiple licensed facilities at one normalized street address (`coLocatedCount >= 2`), same phone number shared across unrelated facilities (`sharedPhoneCount >= 2`), and multi-site umbrella/legal entity concentration. |
 | **4. Physical & Spatial Signals** | 15% | High licensed capacity relative to typical commercial suite footprints, missing/unverified physical cues, combined with analyst-verified Satellite & 360° Street View checklist items (`no playground`, `building mismatch`, `missing/covered signage`) mitigated by nearby public park proximity. |
 | **5. Digital & Contact Footprint** | 10% | Missing or unreachable website, missing/invalid/shared phone number, missing contact email on commercial centers. |
 | **6. Cross-Checks & Status Anomalies** | 10% | Temporary closure / probation / conditional status while listed active for subsidies, cross-program funding overlap (e.g., CCDF + CACFP), or unverified large-capacity commercial operation. |
 
 ### Risk Tiers
-* **Critical (`70–100`):** Multiple compounding public-records anomalies across funding, compliance, and clustering/physical pillars — highest priority for human visual audit and records verification.
-* **High (`50–69`):** Significant elevated signals across 2+ pillars (e.g., subsidy-funded facility with severe deficiencies or multi-facility address clustering).
-* **Elevated (`30–49`):** Notable single-pillar or moderate multi-pillar signals worth monitoring.
-* **Low (`0–29`):** Baseline public-records profile with no major automated anomalies.
+* **Critical (`60–100`):** Multiple compounding public-records anomalies across funding, compliance, and clustering/physical pillars — highest priority for human visual audit and records verification.
+* **High (`42–59`):** Significant elevated signals across 2+ pillars (e.g., subsidy-funded facility with severe deficiencies or multi-facility address clustering).
+* **Elevated (`24–41`):** Notable single-pillar or moderate multi-pillar signals worth monitoring.
+* **Low (`0–23`):** Baseline public-records profile with no major automated anomalies.
 
 ---
 
@@ -59,4 +59,6 @@ Rather than waiting for all 50 disparate state portals before launching, Fraud M
 1. **No Criminal Accusations:** Every score and badge represents *public-records anomaly screening*—never an allegation of illegal conduct.
 2. **Commercial Focus & Privacy:** State laws commonly protect home addresses and subsidy amounts of in-home family caregivers. Where states redact addresses or privacy rules apply, records are excluded or anonymized.
 3. **Human-in-the-Loop Verification:** Visual imagery cues (no visible playground, storefront appearance) require human review via the **Analyst Verification Checklist** and explicitly check for urban park waivers and multi-tenant office buildings.
-4. **Source Provenance:** Every record displays its official government source agency, license ID, and last refresh timestamp.
+4. **Missing Data Is Not Evidence:** The Delaware compliance, Connecticut investigation, and Chicago failed-inspection feeds list only adverse records. A facility absent from them has no citations on file; it is never reported as uninspected.
+5. **Assumed vs. Confirmed Subsidy:** California, Connecticut, New Jersey, Maryland, and HIFLD records carry no subsidy field. Participation is assumed for scoring and labeled as not confirmed.
+6. **Source Provenance:** Every record displays its official government source agency, license ID, and last refresh timestamp.

@@ -350,7 +350,7 @@ Thank you for your assistance.`;
 
               <div className="flex items-center justify-between">
                 <span className="text-xs text-slate-400">
-                  {user ? `Uploading as ${user.email}` : 'Requires Google Sign-In'}
+                  {user ? `Uploading as ${user.email}` : 'Requires an authorized admin account'}
                 </span>
                 <button
                   type="submit"
