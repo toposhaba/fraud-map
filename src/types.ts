@@ -23,6 +23,17 @@ export interface CitationLink {
   url: string;
 }
 
+export interface AiVisualAssessment {
+  playgroundVisible: 'unknown' | 'yes' | 'no' | 'park_nearby';
+  signageMatches: 'unknown' | 'yes' | 'no' | 'covered_or_misspelled';
+  buildingLooksLikeDaycare: 'unknown' | 'yes' | 'no';
+  suggestedStatus: 'unreviewed' | 'needs_field_check' | 'escalated' | 'cleared';
+  confidence: 'high' | 'medium' | 'low';
+  reasoning: string;
+  assessedBy: string;
+  assessedAt: string;
+}
+
 export interface Facility {
   id: string;
   domain: string;
@@ -71,6 +82,7 @@ export interface Facility {
   pillarScores: PillarScores;
   signals: RiskSignal[];
   citations?: CitationLink[];
+  aiAssessment?: AiVisualAssessment;
   sourceName: string;
   sourceUrl: string;
   updatedAt: string;
@@ -141,6 +153,7 @@ export interface FilterState {
   onlyViolations: boolean;
   onlyNoWebsite: boolean;
   onlySharedPhone: boolean;
+  onlyAiAssessed: boolean;
   riskTiers: Record<RiskTier, boolean>;
 }
 

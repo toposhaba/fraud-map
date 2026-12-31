@@ -18,11 +18,12 @@ import {
   FileText,
   Stethoscope,
   Scale,
+  Sparkles,
 } from 'lucide-react';
 import { addDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import type { AuditReview, Facility, RiskTier } from '../types';
+import type { AiVisualAssessment, AuditReview, Facility, RiskTier } from '../types';
 
 interface ScoredFacility extends Facility {
   liveScore: number;
@@ -122,16 +123,26 @@ export function FacilityDossier({
   const [validatingFed, setValidatingFed] = useState(false);
   const [fedResult, setFedResult] = useState<FederalValidationResult | null>(null);
 
-  // Analyst visual audit checklist state
-  const [status, setStatus] = useState<AuditReview['status']>('needs_field_check');
-  const [playgroundVisible, setPlaygroundVisible] = useState<AuditReview['playgroundVisible']>('unknown');
-  const [signageMatches, setSignageMatches] = useState<AuditReview['signageMatches']>('unknown');
-  const [buildingLooksLikeDaycare, setBuildingLooksLikeDaycare] =
-    useState<AuditReview['buildingLooksLikeDaycare']>('unknown');
+  const [aiAssessing, setAiAssessing] = useState(false);
+  const [activeAi, setActiveAi] = useState<AiVisualAssessment | null>(facility.aiAssessment || null);
+
+  // Analyst visual audit checklist state (auto-populated from AI assessment when available!)
+  const [status, setStatus] = useState<AuditReview['status']>(
+    facility.aiAssessment?.suggestedStatus || 'needs_field_check'
+  );
+  const [playgroundVisible, setPlaygroundVisible] = useState<AuditReview['playgroundVisible']>(
+    facility.aiAssessment?.playgroundVisible || 'unknown'
+  );
+  const [signageMatches, setSignageMatches] = useState<AuditReview['signageMatches']>(
+    facility.aiAssessment?.signageMatches || 'unknown'
+  );
+  const [buildingLooksLikeDaycare, setBuildingLooksLikeDaycare] = useState<AuditReview['buildingLooksLikeDaycare']>(
+    facility.aiAssessment?.buildingLooksLikeDaycare || 'unknown'
+  );
   const [websiteVerified, setWebsiteVerified] = useState<AuditReview['websiteVerified']>('unknown');
   const [phoneVerified, setPhoneVerified] = useState<AuditReview['phoneVerified']>('unknown');
   const [isPublic, setIsPublic] = useState(true);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(facility.aiAssessment?.reasoning || '');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [existingReviews, setExistingReviews] = useState<AuditReview[]>([]);
@@ -140,7 +151,13 @@ export function FacilityDossier({
     setProbeResult(null);
     setFedResult(null);
     setSaveMessage(null);
-    setNotes('');
+    const ai = facility.aiAssessment || null;
+    setActiveAi(ai);
+    setStatus(ai?.suggestedStatus || 'needs_field_check');
+    setPlaygroundVisible(ai?.playgroundVisible || 'unknown');
+    setSignageMatches(ai?.signageMatches || 'unknown');
+    setBuildingLooksLikeDaycare(ai?.buildingLooksLikeDaycare || 'unknown');
+    setNotes(ai?.reasoning || '');
 
     let cancelled = false;
     async function loadReviews() {
@@ -176,11 +193,45 @@ export function FacilityDossier({
     return () => {
       cancelled = true;
     };
-  }, [facility.id, user]);
+  }, [facility.id, facility.aiAssessment, user]);
 
   const linkedFacilities = facility.linkedEntityIds
     .map((id) => allFacilities.find((f) => f.id === id))
     .filter((f): f is ScoredFacility => Boolean(f));
+
+  async function runAiPreFill() {
+    setAiAssessing(true);
+    try {
+      const resp = await fetch('/api/ai-assess', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: facility.id,
+          name: facility.name,
+          address: facility.address,
+          city: facility.city,
+          state: facility.state,
+          lat: facility.lat,
+          lng: facility.lng,
+          capacity: facility.capacity,
+          violationCount: facility.violationCount,
+          coLocatedCount: facility.coLocatedCount,
+          acceptsSubsidy: facility.acceptsSubsidy,
+        }),
+      });
+      if (resp.ok) {
+        const ai = (await resp.json()) as AiVisualAssessment;
+        setActiveAi(ai);
+        setPlaygroundVisible(ai.playgroundVisible);
+        setSignageMatches(ai.signageMatches);
+        setBuildingLooksLikeDaycare(ai.buildingLooksLikeDaycare);
+        setStatus(ai.suggestedStatus);
+        if (ai.reasoning) setNotes(ai.reasoning);
+      }
+    } finally {
+      setAiAssessing(false);
+    }
+  }
 
   async function runLiveProbe() {
     setProbing(true);
@@ -870,21 +921,49 @@ export function FacilityDossier({
 
         {/* Analyst Human-in-the-Loop Visual Checklist */}
         <form onSubmit={handleSaveAudit} className="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
               <span>Analyst Visual Verification Checklist</span>
             </h3>
-            <label className="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isPublic}
-                onChange={(e) => setIsPublic(e.target.checked)}
-                className="accent-sky-500"
-              />
-              <span>Share publicly</span>
-            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={runAiPreFill}
+                disabled={aiAssessing}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
+                title="Run live AI spatial & imagery pre-screening to pre-fill these dropdowns"
+              >
+                {aiAssessing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                <span>{aiAssessing ? 'Analyzing...' : activeAi ? 'Re-Run AI' : 'AI Pre-Fill'}</span>
+              </button>
+              <label className="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isPublic}
+                  onChange={(e) => setIsPublic(e.target.checked)}
+                  className="accent-sky-500"
+                />
+                <span>Share publicly</span>
+              </label>
+            </div>
           </div>
+
+          {activeAi && (
+            <div className="rounded-lg bg-indigo-950/45 border border-indigo-400/35 p-2.5 text-[11px] space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-indigo-200 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>AI Pre-Screen Applied ({activeAi.confidence} confidence)</span>
+                </span>
+                <span className="text-[10px] text-indigo-300/80">{activeAi.assessedBy}</span>
+              </div>
+              <p className="text-slate-200 leading-relaxed">{activeAi.reasoning}</p>
+              <div className="text-[10px] text-slate-400">
+                Dropdowns below are pre-filled from AI analysis — review Satellite &amp; Street View above and adjust before saving.
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2.5 text-xs">
             <label className="space-y-1">

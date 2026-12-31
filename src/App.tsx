@@ -42,6 +42,7 @@ export default function App() {
     onlyViolations: false,
     onlyNoWebsite: false,
     onlySharedPhone: false,
+    onlyAiAssessed: false,
     riskTiers: { critical: true, high: true, elevated: true, low: true },
   });
 
@@ -115,6 +116,7 @@ export default function App() {
       if (filters.onlyViolations && fac.violationCount <= 0) return false;
       if (filters.onlyNoWebsite && fac.hasWebsite) return false;
       if (filters.onlySharedPhone && fac.sharedPhoneCount < 2) return false;
+      if (filters.onlyAiAssessed && !fac.aiAssessment) return false;
       if (q) {
         const hay = `${fac.name} ${fac.address} ${fac.city} ${fac.county} ${fac.licenseNumber} ${fac.legalName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;

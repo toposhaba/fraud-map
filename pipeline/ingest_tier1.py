@@ -134,12 +134,19 @@ def ingest_massachusetts(limit: int = 75) -> list[dict[str, Any]]:
     rows.sort(key=lambda r: c3_total.get((r.get("provider_number") or "").strip(), 0.0), reverse=True)
 
     out: list[dict[str, Any]] = []
-    for r in rows[:limit]:
+    seen_pids: set[str] = set()
+    for r in rows:
+        if len(out) >= limit:
+            break
         lat = safe_float(r.get("program_latitude"))
         lng = safe_float(r.get("program_longitude"))
         if lat is None or lng is None:
             continue
         pid = (r.get("provider_number") or "").strip()
+        if pid and pid in seen_pids:
+            continue
+        if pid:
+            seen_pids.add(pid)
         fy, latest_amt = c3_latest.get(pid, ("", 0.0))
         cum_amt = c3_total.get(pid, 0.0)
         programs: list[str] = []

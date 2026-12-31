@@ -284,6 +284,211 @@ app.post('/api/validate-federal', async (req, res) => {
   });
 });
 
+/**
+ * AI Visual & Spatial Pre-Screening for the Analyst Verification Checklist:
+ * - Uses Gemini 2.5 Flash Vision on live Esri World Imagery satellite + OSM building/park data when GEMINI_API_KEY is set
+ * - Otherwise runs live OpenStreetMap spatial/building/playground + compliance triage so any facility gets instant structured pre-fill
+ */
+app.post('/api/ai-assess', async (req, res) => {
+  const {
+    id,
+    name = '',
+    address = '',
+    city = '',
+    state = '',
+    lat,
+    lng,
+    capacity = 0,
+    violationCount = 0,
+    coLocatedCount = 1,
+    acceptsSubsidy = false,
+  } = req.body || {};
+
+  const latNum = Number(lat);
+  const lngNum = Number(lng);
+  if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
+    return res.status(400).json({ error: 'Valid lat and lng are required.' });
+  }
+
+  // 1. Live OpenStreetMap spatial & landuse context (playgrounds, parks, schools/churches/childcare POIs, industrial zoning)
+  let onSitePlayground = false;
+  let nearbyParks = [];
+  let matchedAmenities = [];
+  let industrialSignals = false;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5500);
+  try {
+    const q = `[out:json][timeout:4];(
+      node["leisure"~"playground|park"](around:400,${latNum},${lngNum});
+      way["leisure"~"playground|park"](around:400,${latNum},${lngNum});
+      node["amenity"~"childcare|kindergarten|school|place_of_worship|community_centre"](around:120,${latNum},${lngNum});
+      way["amenity"~"childcare|kindergarten|school|place_of_worship|community_centre"](around:120,${latNum},${lngNum});
+      way["landuse"~"industrial|commercial|retail"](around:80,${latNum},${lngNum});
+    );out center tags 20;`;
+    const osmResp = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': 'FraudMap-AIVisualScreener/1.1',
+      },
+      body: `data=${encodeURIComponent(q)}`,
+    });
+    if (osmResp.ok) {
+      const osmData = await osmResp.json();
+      for (const el of osmData.elements || []) {
+        const pLat = el.lat ?? el.center?.lat;
+        const pLng = el.lon ?? el.center?.lon;
+        const dMeters =
+          Number.isFinite(pLat) && Number.isFinite(pLng)
+            ? Math.round(
+                Math.hypot(
+                  (pLat - latNum) * 111320,
+                  (pLng - lngNum) * 111320 * Math.cos((latNum * Math.PI) / 180)
+                )
+              )
+            : 999;
+        const tags = el.tags || {};
+        if (tags.leisure === 'playground' && dMeters <= 80) onSitePlayground = true;
+        if (tags.leisure === 'park' || tags.leisure === 'playground') {
+          nearbyParks.push({ name: tags.name || tags.leisure, distanceMeters: dMeters });
+        }
+        if (tags.amenity) {
+          matchedAmenities.push(`${tags.amenity}${tags.name ? ` (${tags.name})` : ''}`);
+        }
+        if (tags.landuse === 'industrial') industrialSignals = true;
+      }
+      nearbyParks.sort((a, b) => a.distanceMeters - b.distanceMeters);
+    }
+  } catch {
+    // Non-fatal; continue with available signals
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const nowIso = new Date().toISOString();
+
+  // 2. If GEMINI_API_KEY is available, fetch Esri World Imagery satellite photo and run live Gemini 2.5 Flash Vision
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey) {
+    try {
+      const dlat = 0.00075;
+      const dlng = dlat / Math.max(0.2, Math.cos((latNum * Math.PI) / 180));
+      const bbox = `${lngNum - dlng},${latNum - dlat},${lngNum + dlng},${latNum + dlat}`;
+      const satUrl = `https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?bbox=${encodeURIComponent(bbox)}&bboxSR=4326&imageSR=4326&size=512,512&format=jpg&f=image`;
+      const satResp = await fetch(satUrl);
+      if (satResp.ok) {
+        const satBase64 = Buffer.from(await satResp.arrayBuffer()).toString('base64');
+        const prompt = `You are a civic oversight analyst visually inspecting satellite imagery for a licensed childcare center.
+Facility: "${name}" at "${address}, ${city}, ${state}" (Licensed capacity: ${capacity} children; ${violationCount} citations; ${coLocatedCount} facilities at address).
+OSM nearby context: onSitePlayground=${onSitePlayground}, nearbyParks=${JSON.stringify(nearbyParks.slice(0, 3))}, amenities=${JSON.stringify(matchedAmenities.slice(0, 4))}.
+Inspect the center building in the satellite image and return STRICT JSON only with keys:
+- playgroundVisible: one of "yes", "no", "park_nearby", "unknown"
+- signageMatches: "unknown" (cannot read street signage from satellite alone)
+- buildingLooksLikeDaycare: one of "yes", "no", "unknown"
+- suggestedStatus: one of "needs_field_check", "escalated", "cleared", "unreviewed"
+- confidence: one of "high", "medium", "low"
+- reasoning: concise 2-sentence factual observation referencing the building layout, parking/drop-off, and outdoor play area.`;
+
+        const gResp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    { text: prompt },
+                    { inline_data: { mime_type: 'image/jpeg', data: satBase64 } },
+                  ],
+                },
+              ],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          }
+        );
+        if (gResp.ok) {
+          const gData = await gResp.json();
+          const txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parsed = JSON.parse(txt);
+          return res.json({
+            playgroundVisible: ['yes', 'no', 'park_nearby', 'unknown'].includes(parsed.playgroundVisible)
+              ? parsed.playgroundVisible
+              : 'unknown',
+            signageMatches: ['yes', 'no', 'covered_or_misspelled', 'unknown'].includes(parsed.signageMatches)
+              ? parsed.signageMatches
+              : 'unknown',
+            buildingLooksLikeDaycare: ['yes', 'no', 'unknown'].includes(parsed.buildingLooksLikeDaycare)
+              ? parsed.buildingLooksLikeDaycare
+              : 'unknown',
+            suggestedStatus: ['needs_field_check', 'escalated', 'cleared', 'unreviewed'].includes(parsed.suggestedStatus)
+              ? parsed.suggestedStatus
+              : 'needs_field_check',
+            confidence: ['high', 'medium', 'low'].includes(parsed.confidence) ? parsed.confidence : 'medium',
+            reasoning: String(parsed.reasoning || '').slice(0, 600),
+            assessedBy: 'Gemini 2.5 Flash Vision (Live Satellite + OSM)',
+            assessedAt: nowIso,
+          });
+        }
+      }
+    } catch (err) {
+      console.warn('Gemini vision fallback to spatial screener:', err?.message || err);
+    }
+  }
+
+  // 3. Deterministic Live Spatial + Records Pre-Screen (zero-key fallback using real OSM & facility metadata)
+  const nameUpper = String(name).toUpperCase();
+  const addrUpper = String(address).toUpperCase();
+  const isInstitution =
+    /\b(CHURCH|BAPTIST|METHODIST|LUTHERAN|CATHOLIC|YMCA|YWCA|BOYS & GIRLS|ELEMENTARY|SCHOOL|COMMUNITY CENTER|JCC|HEAD START|ACADEMY)\b/.test(
+      nameUpper
+    ) || matchedAmenities.some((a) => /school|kindergarten|childcare|place_of_worship|community_centre/.test(a));
+  const isSuiteOrStrip = /\b(STE|SUITE|UNIT|PLAZA|MALL|BLDG|FLOOR|FL)\b/.test(addrUpper);
+
+  let playgroundVisible = 'unknown';
+  if (onSitePlayground) playgroundVisible = 'yes';
+  else if (nearbyParks.length > 0) playgroundVisible = 'park_nearby';
+  else if (isSuiteOrStrip || industrialSignals) playgroundVisible = 'no';
+
+  let buildingLooksLikeDaycare = 'unknown';
+  if (industrialSignals) buildingLooksLikeDaycare = 'no';
+  else if (isInstitution) buildingLooksLikeDaycare = 'yes';
+
+  let suggestedStatus = 'needs_field_check';
+  if (industrialSignals || (coLocatedCount >= 2 && violationCount >= 4) || (isSuiteOrStrip && violationCount >= 5)) {
+    suggestedStatus = 'escalated';
+  } else if (isInstitution && violationCount === 0 && coLocatedCount === 1) {
+    suggestedStatus = 'cleared';
+  }
+
+  const parts = [];
+  if (onSitePlayground) parts.push('OpenStreetMap maps an on-site playground within 80m.');
+  else if (nearbyParks.length > 0)
+    parts.push(`Nearest mapped public park/playground is ${nearbyParks[0].name} (${nearbyParks[0].distanceMeters}m away).`);
+  else parts.push('No mapped playground or public park detected within 400m on OpenStreetMap—inspect Satellite view.');
+
+  if (isInstitution) parts.push(`Address/name aligns with an established institutional facility (${matchedAmenities[0] || 'school/church/community site'}).`);
+  else if (industrialSignals) parts.push('OSM flags industrial landuse nearby—verify commercial suitability in Street View.');
+  else if (isSuiteOrStrip) parts.push(`Commercial suite/building address (${address}) with ${capacity} licensed slots—confirm exterior daycare signage in Street View.`);
+
+  if (coLocatedCount >= 2) parts.push(`Co-located with ${coLocatedCount} licensed facilities at this street address.`);
+  if (acceptsSubsidy && violationCount >= 3) parts.push(`Subsidy-eligible site with ${violationCount} recorded citations.`);
+
+  return res.json({
+    id,
+    playgroundVisible,
+    signageMatches: 'unknown',
+    buildingLooksLikeDaycare,
+    suggestedStatus,
+    confidence: onSitePlayground || isInstitution || industrialSignals ? 'medium' : 'low',
+    reasoning: parts.join(' '),
+    assessedBy: 'Spatial + OSM Pre-Screener (Inspect Satellite & Street View to confirm)',
+    assessedAt: nowIso,
+  });
+});
+
 app.post('/api/verify-digital', async (req, res) => {
   const { website, lat, lng } = req.body || {};
   const result = {

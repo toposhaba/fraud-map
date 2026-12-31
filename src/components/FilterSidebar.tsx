@@ -10,6 +10,7 @@ import {
   Phone,
   Users,
   ArrowUpDown,
+  Sparkles,
 } from 'lucide-react';
 import {
   DEFAULT_PILLAR_WEIGHTS,
@@ -250,14 +251,27 @@ export function FilterSidebar({
           <button
             type="button"
             onClick={() => onFiltersChange({ ...filters, onlySharedPhone: !filters.onlySharedPhone })}
-            className={`col-span-2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-left transition cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-left transition cursor-pointer ${
               filters.onlySharedPhone
                 ? 'bg-rose-500/20 border-rose-500/50 text-rose-200'
                 : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
           >
             <Phone className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>Shared Phone Across Multiple Facilities</span>
+            <span className="truncate">Shared Phone</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onFiltersChange({ ...filters, onlyAiAssessed: !filters.onlyAiAssessed })}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-left transition cursor-pointer ${
+              filters.onlyAiAssessed
+                ? 'bg-indigo-500/25 border-indigo-400/60 text-indigo-200'
+                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 flex-shrink-0 text-indigo-400" />
+            <span className="truncate">AI Visual Done</span>
           </button>
         </div>
 
@@ -351,7 +365,7 @@ export function FilterSidebar({
                   </span>
                 </div>
 
-                {/* Capacity + Funding + Risk Badges */}
+                {/* Capacity + Funding + Risk + AI Badges */}
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 font-medium">
                     <Users className="w-2.5 h-2.5 text-sky-400" />
@@ -382,6 +396,24 @@ export function FilterSidebar({
                   {fac.coLocatedCount >= 2 && (
                     <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">
                       {fac.coLocatedCount} at 1 addr
+                    </span>
+                  )}
+                  {fac.aiAssessment && (
+                    <span
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-semibold ${
+                        fac.aiAssessment.suggestedStatus === 'escalated'
+                          ? 'bg-red-500/20 text-red-200 border-red-500/40'
+                          : fac.aiAssessment.suggestedStatus === 'cleared'
+                            ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40'
+                            : 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40'
+                      }`}
+                    >
+                      <Sparkles className="w-2.5 h-2.5" />
+                      {fac.aiAssessment.suggestedStatus === 'escalated'
+                        ? 'AI: Escalate'
+                        : fac.aiAssessment.suggestedStatus === 'cleared'
+                          ? 'AI: Looks Legit'
+                          : 'AI: Check'}
                     </span>
                   )}
                 </div>
