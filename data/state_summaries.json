@@ -16,14 +16,14 @@
     "facilityCount": 50,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 33,
-    "lowCount": 17,
-    "avgScore": 26.2,
+    "elevatedCount": 35,
+    "lowCount": 15,
+    "avgScore": 32.2,
     "multiAddressClusters": 0,
     "totalCapacity": 13572,
     "totalVerifiedFunding": 16735703.7,
     "totalSubsidyExposure": 211723200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "DE",
@@ -41,15 +41,15 @@
     "foiaStatute": "Delaware FOIA (29 Del. C. Ch. 100)",
     "facilityCount": 50,
     "criticalCount": 0,
-    "highCount": 0,
-    "elevatedCount": 20,
+    "highCount": 8,
+    "elevatedCount": 12,
     "lowCount": 30,
-    "avgScore": 16.4,
+    "avgScore": 19.8,
     "multiAddressClusters": 0,
     "totalCapacity": 8230,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 92176000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "TX",
@@ -75,7 +75,7 @@
     "totalCapacity": 16540,
     "totalVerifiedFunding": 36010596.0,
     "totalSubsidyExposure": 142244000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "PA",
@@ -94,14 +94,14 @@
     "facilityCount": 50,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 9,
-    "lowCount": 41,
-    "avgScore": 20.3,
+    "elevatedCount": 40,
+    "lowCount": 10,
+    "avgScore": 26.3,
     "multiAddressClusters": 0,
     "totalCapacity": 7026,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 80096400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "NY",
@@ -120,14 +120,14 @@
     "facilityCount": 50,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 0,
-    "lowCount": 50,
-    "avgScore": 16.5,
+    "elevatedCount": 31,
+    "lowCount": 19,
+    "avgScore": 21.7,
     "multiAddressClusters": 0,
     "totalCapacity": 13990,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 106416000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "WA",
@@ -146,14 +146,14 @@
     "facilityCount": 45,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 41,
-    "lowCount": 4,
-    "avgScore": 26.7,
+    "elevatedCount": 44,
+    "lowCount": 1,
+    "avgScore": 32.7,
     "multiAddressClusters": 0,
     "totalCapacity": 5071,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 66937200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "CO",
@@ -174,12 +174,12 @@
     "highCount": 0,
     "elevatedCount": 38,
     "lowCount": 7,
-    "avgScore": 26.2,
+    "avgScore": 32.2,
     "multiAddressClusters": 0,
     "totalCapacity": 10354,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 119071000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "VT",
@@ -200,12 +200,12 @@
     "highCount": 0,
     "elevatedCount": 0,
     "lowCount": 45,
-    "avgScore": 5.7,
+    "avgScore": 9.1,
     "multiAddressClusters": 0,
     "totalCapacity": 4519,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "MN",
@@ -224,14 +224,14 @@
     "facilityCount": 45,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 6,
-    "lowCount": 39,
-    "avgScore": 21.4,
+    "elevatedCount": 41,
+    "lowCount": 4,
+    "avgScore": 27.4,
     "multiAddressClusters": 0,
     "totalCapacity": 8151,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 110038500.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "NJ",
@@ -249,15 +249,15 @@
     "foiaStatute": "NJ Open Public Records Act (N.J.S.A. 47:1A-1)",
     "facilityCount": 50,
     "criticalCount": 0,
-    "highCount": 0,
-    "elevatedCount": 5,
-    "lowCount": 45,
-    "avgScore": 17.4,
+    "highCount": 2,
+    "elevatedCount": 32,
+    "lowCount": 16,
+    "avgScore": 23.4,
     "multiAddressClusters": 1,
     "totalCapacity": 18184,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 232755200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "CA",
@@ -276,14 +276,14 @@
     "facilityCount": 50,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 1,
-    "lowCount": 49,
-    "avgScore": 16.2,
+    "elevatedCount": 44,
+    "lowCount": 6,
+    "avgScore": 22.2,
     "multiAddressClusters": 0,
     "totalCapacity": 4897,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 72475600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "FL",
@@ -302,14 +302,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 6,
-    "lowCount": 12,
-    "avgScore": 19.9,
+    "elevatedCount": 9,
+    "lowCount": 9,
+    "avgScore": 25.9,
     "multiAddressClusters": 0,
     "totalCapacity": 12865,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 108066000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "IL",
@@ -335,7 +335,7 @@
     "totalCapacity": 2600,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 30160000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "OH",
@@ -361,7 +361,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "GA",
@@ -382,12 +382,12 @@
     "highCount": 0,
     "elevatedCount": 15,
     "lowCount": 3,
-    "avgScore": 27.0,
+    "avgScore": 33.0,
     "multiAddressClusters": 0,
     "totalCapacity": 5760,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 47232000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "NC",
@@ -413,7 +413,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "MI",
@@ -434,12 +434,12 @@
     "highCount": 2,
     "elevatedCount": 14,
     "lowCount": 2,
-    "avgScore": 28.8,
+    "avgScore": 34.8,
     "multiAddressClusters": 1,
     "totalCapacity": 6879,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 67414200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "VA",
@@ -457,15 +457,15 @@
     "foiaStatute": "Virginia FOIA (Va. Code \u00a7 2.2-3700)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 2,
-    "elevatedCount": 15,
+    "highCount": 6,
+    "elevatedCount": 11,
     "lowCount": 1,
-    "avgScore": 33.8,
+    "avgScore": 39.8,
     "multiAddressClusters": 3,
     "totalCapacity": 4520,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 50624000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "AZ",
@@ -484,14 +484,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 15,
-    "lowCount": 3,
-    "avgScore": 26.5,
+    "elevatedCount": 17,
+    "lowCount": 1,
+    "avgScore": 32.5,
     "multiAddressClusters": 0,
     "totalCapacity": 7012,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 67315200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "TN",
@@ -509,15 +509,15 @@
     "foiaStatute": "Tennessee Public Records Act (T.C.A. \u00a7 10-7-503)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 4,
-    "elevatedCount": 4,
-    "lowCount": 10,
-    "avgScore": 25.6,
+    "highCount": 6,
+    "elevatedCount": 6,
+    "lowCount": 6,
+    "avgScore": 31.6,
     "multiAddressClusters": 3,
     "totalCapacity": 4967,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 42219500.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "IN",
@@ -543,7 +543,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "MO",
@@ -562,14 +562,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 9,
-    "lowCount": 9,
-    "avgScore": 23.8,
+    "elevatedCount": 16,
+    "lowCount": 2,
+    "avgScore": 29.8,
     "multiAddressClusters": 0,
     "totalCapacity": 5099,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 44871200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "MD",
@@ -588,14 +588,14 @@
     "facilityCount": 30,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 0,
-    "lowCount": 30,
-    "avgScore": 22.0,
+    "elevatedCount": 30,
+    "lowCount": 0,
+    "avgScore": 28.0,
     "multiAddressClusters": 0,
     "totalCapacity": 4999,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 61987600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "WI",
@@ -614,14 +614,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 6,
-    "elevatedCount": 5,
-    "lowCount": 7,
-    "avgScore": 28.0,
+    "elevatedCount": 7,
+    "lowCount": 5,
+    "avgScore": 34.0,
     "multiAddressClusters": 3,
     "totalCapacity": 4257,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 45124200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "CT",
@@ -647,7 +647,7 @@
     "totalCapacity": 2250,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 30150000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "AL",
@@ -673,7 +673,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "AK",
@@ -699,7 +699,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "AR",
@@ -717,15 +717,15 @@
     "foiaStatute": "Arkansas FOIA (A.C.A. \u00a7 25-19-101)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 2,
-    "elevatedCount": 11,
-    "lowCount": 5,
-    "avgScore": 30.9,
+    "highCount": 8,
+    "elevatedCount": 9,
+    "lowCount": 1,
+    "avgScore": 36.9,
     "multiAddressClusters": 4,
     "totalCapacity": 5293,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 41285400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "DC",
@@ -744,14 +744,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 9,
-    "lowCount": 9,
-    "avgScore": 24.8,
+    "elevatedCount": 14,
+    "lowCount": 4,
+    "avgScore": 29.8,
     "multiAddressClusters": 2,
     "totalCapacity": 2722,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 44469600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "HI",
@@ -777,7 +777,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "ID",
@@ -803,7 +803,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "IA",
@@ -822,14 +822,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 16,
-    "lowCount": 2,
-    "avgScore": 30.9,
+    "elevatedCount": 18,
+    "lowCount": 0,
+    "avgScore": 36.9,
     "multiAddressClusters": 0,
     "totalCapacity": 5156,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 45888400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "KS",
@@ -848,14 +848,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 3,
-    "elevatedCount": 5,
-    "lowCount": 10,
-    "avgScore": 23.0,
+    "elevatedCount": 7,
+    "lowCount": 8,
+    "avgScore": 29.0,
     "multiAddressClusters": 2,
     "totalCapacity": 2383,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 21447000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "KY",
@@ -876,12 +876,12 @@
     "highCount": 0,
     "elevatedCount": 11,
     "lowCount": 7,
-    "avgScore": 24.0,
+    "avgScore": 30.0,
     "multiAddressClusters": 0,
     "totalCapacity": 3914,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 32877600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "LA",
@@ -900,14 +900,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 9,
-    "lowCount": 9,
-    "avgScore": 25.3,
+    "elevatedCount": 18,
+    "lowCount": 0,
+    "avgScore": 31.3,
     "multiAddressClusters": 0,
     "totalCapacity": 5188,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 42541600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "ME",
@@ -926,14 +926,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 2,
-    "lowCount": 16,
-    "avgScore": 13.0,
+    "elevatedCount": 8,
+    "lowCount": 10,
+    "avgScore": 19.0,
     "multiAddressClusters": 0,
     "totalCapacity": 2462,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 27574400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "MS",
@@ -951,15 +951,15 @@
     "foiaStatute": "Mississippi Public Records Act (Miss. Code \u00a7 25-61-1)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 5,
-    "elevatedCount": 12,
-    "lowCount": 1,
-    "avgScore": 34.5,
+    "highCount": 8,
+    "elevatedCount": 10,
+    "lowCount": 0,
+    "avgScore": 40.5,
     "multiAddressClusters": 4,
     "totalCapacity": 3560,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 25632000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "MT",
@@ -978,14 +978,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 6,
-    "lowCount": 12,
-    "avgScore": 18.1,
+    "elevatedCount": 11,
+    "lowCount": 7,
+    "avgScore": 23.8,
     "multiAddressClusters": 1,
     "totalCapacity": 1554,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 14296800.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "NE",
@@ -1003,15 +1003,15 @@
     "foiaStatute": "Nebraska Public Records Statutes (Neb. Rev. Stat. \u00a7 84-712)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 0,
-    "elevatedCount": 14,
-    "lowCount": 4,
-    "avgScore": 28.8,
+    "highCount": 2,
+    "elevatedCount": 15,
+    "lowCount": 1,
+    "avgScore": 34.8,
     "multiAddressClusters": 1,
     "totalCapacity": 4032,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 36691200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "NV",
@@ -1037,7 +1037,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "NH",
@@ -1056,14 +1056,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 2,
-    "elevatedCount": 6,
-    "lowCount": 10,
-    "avgScore": 21.3,
+    "elevatedCount": 9,
+    "lowCount": 7,
+    "avgScore": 27.3,
     "multiAddressClusters": 1,
     "totalCapacity": 3505,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 40658000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "NM",
@@ -1089,7 +1089,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "ND",
@@ -1108,14 +1108,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 0,
-    "lowCount": 18,
-    "avgScore": 10.1,
+    "elevatedCount": 2,
+    "lowCount": 16,
+    "avgScore": 15.6,
     "multiAddressClusters": 1,
     "totalCapacity": 1375,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 11205000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "OK",
@@ -1134,14 +1134,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 8,
-    "elevatedCount": 6,
-    "lowCount": 4,
-    "avgScore": 33.9,
+    "elevatedCount": 10,
+    "lowCount": 0,
+    "avgScore": 39.9,
     "multiAddressClusters": 4,
     "totalCapacity": 5444,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 45729600.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "OR",
@@ -1159,15 +1159,15 @@
     "foiaStatute": "Oregon Public Records Law (ORS 192.311)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 2,
-    "elevatedCount": 10,
-    "lowCount": 6,
-    "avgScore": 26.2,
+    "highCount": 4,
+    "elevatedCount": 9,
+    "lowCount": 5,
+    "avgScore": 32.2,
     "multiAddressClusters": 2,
     "totalCapacity": 5011,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 61134200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "RI",
@@ -1185,15 +1185,15 @@
     "foiaStatute": "Rhode Island APRA (R.I. Gen. Laws \u00a7 38-2-1)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 0,
-    "elevatedCount": 9,
-    "lowCount": 9,
-    "avgScore": 23.1,
+    "highCount": 1,
+    "elevatedCount": 12,
+    "lowCount": 5,
+    "avgScore": 29.1,
     "multiAddressClusters": 3,
     "totalCapacity": 2323,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 28805200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "SC",
@@ -1212,14 +1212,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 9,
-    "lowCount": 9,
-    "avgScore": 25.3,
+    "elevatedCount": 18,
+    "lowCount": 0,
+    "avgScore": 31.3,
     "multiAddressClusters": 0,
     "totalCapacity": 6535,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 53587000.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "SD",
@@ -1245,7 +1245,7 @@
     "totalCapacity": 0,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 0.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "UT",
@@ -1263,15 +1263,15 @@
     "foiaStatute": "Utah GRAMA (Utah Code \u00a7 63G-2-101)",
     "facilityCount": 18,
     "criticalCount": 0,
-    "highCount": 0,
+    "highCount": 2,
     "elevatedCount": 13,
-    "lowCount": 5,
-    "avgScore": 26.1,
+    "lowCount": 3,
+    "avgScore": 32.1,
     "multiAddressClusters": 1,
     "totalCapacity": 6283,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 59060200.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "WV",
@@ -1290,14 +1290,14 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 5,
-    "lowCount": 13,
-    "avgScore": 23.0,
+    "elevatedCount": 17,
+    "lowCount": 1,
+    "avgScore": 29.0,
     "multiAddressClusters": 2,
     "totalCapacity": 3069,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 25165800.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   },
   {
     "state": "WY",
@@ -1316,13 +1316,13 @@
     "facilityCount": 18,
     "criticalCount": 0,
     "highCount": 0,
-    "elevatedCount": 5,
-    "lowCount": 13,
-    "avgScore": 17.1,
+    "elevatedCount": 10,
+    "lowCount": 8,
+    "avgScore": 22.1,
     "multiAddressClusters": 1,
     "totalCapacity": 960,
     "totalVerifiedFunding": 0.0,
     "totalSubsidyExposure": 7242400.0,
-    "updatedAt": "2026-12-31T19:54:43Z"
+    "updatedAt": "2027-01-01T17:23:56Z"
   }
 ]

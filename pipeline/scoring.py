@@ -314,9 +314,20 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
         gap_months = months_since(fac.get("lastInspectionDate"))
         cadence = int(state_cfg.get("inspectionCadenceMonths", 12))
-        if inspections is not None and int(inspections) == 0 and accepts_subsidy:
-            p2 += 55.0
-            signals.append({"pillar": "compliance", "severity": "critical", "label": "Zero recorded state inspections on subsidy-eligible facility (ghost-site risk)"})
+        if inspections is not None and int(inspections) == 0:
+            if accepts_subsidy:
+                p2 += 85.0
+                signals.append({"pillar": "compliance", "severity": "critical", "label": "Zero state inspections found on record for subsidized facility (high ghost-site risk)"})
+            else:
+                p2 += 70.0
+                signals.append({"pillar": "compliance", "severity": "high", "label": "Zero state inspections found on record — questionable oversight gap"})
+        elif (inspections is None or int(inspections) < 0) and not fac.get("lastInspectionDate"):
+            if accepts_subsidy or est_funding > 0:
+                p2 += 30.0
+                signals.append({"pillar": "compliance", "severity": "medium", "label": "No public inspection records found for subsidized facility — verify on state portal"})
+            elif capacity >= 30:
+                p2 += 18.0
+                signals.append({"pillar": "compliance", "severity": "info", "label": "No public inspection records found in state feed — check licensing portal"})
         elif gap_months is not None and gap_months > cadence * 1.5 and not children_observed:
             p2 += 35.0
             signals.append({"pillar": "compliance", "severity": "high", "label": f"Inspection gap: {int(gap_months)} months since last recorded visit"})
@@ -402,9 +413,9 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if accepts_subsidy and high_risk_hits:
             p6 += 55.0
             signals.append({"pillar": "crosscheck", "severity": "critical", "label": "Compounding risk: public subsidy participation combined with ghost/billing/enforcement indicators"})
-        if accepts_subsidy and inspections is not None and int(inspections) == 0:
-            p6 += 35.0
-            signals.append({"pillar": "crosscheck", "severity": "high", "label": "Compounding risk: public subsidy eligibility with zero recorded state inspections"})
+        if inspections is not None and int(inspections) == 0 and (accepts_subsidy or capacity >= 40):
+            p6 += 40.0
+            signals.append({"pillar": "crosscheck", "severity": "critical" if accepts_subsidy else "high", "label": "Compounding risk: zero recorded state inspections on active licensed center"})
         if est_funding >= 250000 and (len(b_peers) >= 1 or not has_website or ai_escalated_mismatch):
             p6 += 45.0
             signals.append({"pillar": "crosscheck", "severity": "high", "label": f"High verified grant (${est_funding:,.0f}/yr) with missing website, visual mismatch, or shared address"})
@@ -458,6 +469,9 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if public_inst:
             mitigation += 18.0
         composite = round(max(0.0, raw_composite - mitigation), 1)
+        # Confirmed 0 state inspections on an active non-institution center is always at least elevated (questionable)
+        if inspections is not None and int(inspections) == 0 and not public_inst and not children_observed:
+            composite = max(composite, 26.0)
 
         if (children_observed and len(b_peers) == 0) or public_inst:
             tier = "low"

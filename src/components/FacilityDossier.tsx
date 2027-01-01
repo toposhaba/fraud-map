@@ -956,8 +956,14 @@ export function FacilityDossier({
             <div>
               <span className="text-slate-500 block">Recorded Inspections / Citations</span>
               <span className="text-slate-100 font-medium">
-                {facility.inspectionCount >= 0 ? `${facility.inspectionCount} visits` : 'Portal lookup'} ·{' '}
-                {facility.violationCount} citations
+                {facility.inspectionCount > 0 ? (
+                  `${facility.inspectionCount} visits`
+                ) : facility.inspectionCount === 0 ? (
+                  <span className="text-red-300 font-semibold">0 inspections on record</span>
+                ) : (
+                  <span className="text-amber-300 font-semibold">No inspections found (check portal)</span>
+                )}{' '}
+                · {facility.violationCount} citations
               </span>
             </div>
             <div>

@@ -228,15 +228,15 @@ export function FilterSidebar({
 
           <button
             type="button"
-            onClick={() => onFiltersChange({ ...filters, onlyViolations: !filters.onlyViolations })}
+            onClick={() => onFiltersChange({ ...filters, onlyNoInspections: !filters.onlyNoInspections })}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-left transition cursor-pointer ${
-              filters.onlyViolations
-                ? 'bg-orange-500/20 border-orange-500/50 text-orange-200'
+              filters.onlyNoInspections
+                ? 'bg-red-500/20 border-red-500/50 text-red-200'
                 : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
           >
-            <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="truncate">Has Violations</span>
+            <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 text-red-400" />
+            <span className="truncate">No Inspections</span>
           </button>
 
           <button
@@ -429,6 +429,15 @@ export function FilterSidebar({
                     </span>
                   ) : null}
 
+                  {fac.inspectionCount === 0 ? (
+                    <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 font-semibold">
+                      0 Inspections
+                    </span>
+                  ) : fac.inspectionCount < 0 ? (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      No Inspections Found
+                    </span>
+                  ) : null}
                   {fac.violationCount > 0 && (
                     <span className="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30">
                       {fac.violationCount} citations

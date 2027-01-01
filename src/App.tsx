@@ -56,6 +56,7 @@ export default function App() {
     onlySubsidy: false,
     onlyMultiAddress: false,
     onlyViolations: false,
+    onlyNoInspections: false,
     onlyNoWebsite: false,
     onlySharedPhone: false,
     onlyAiAssessed: false,
@@ -153,11 +154,14 @@ export default function App() {
         (inspectorSawChildren ? 22 : 0) +
         (publicInst ? 18 : 0);
 
-      const adjusted = isClearedLegit
+      let adjusted = isClearedLegit
         ? Math.max(0, Math.round((baseScore - mitigation) * 10) / 10)
         : verdict === 'flagged_no_reviews'
           ? Math.min(100, Math.round((baseScore + 10) * 10) / 10)
           : baseScore;
+      if (fac.inspectionCount === 0 && !isClearedLegit) {
+        adjusted = Math.max(adjusted, 26);
+      }
       return {
         ...fac,
         liveScore: adjusted,
@@ -193,6 +197,7 @@ export default function App() {
       if (filters.onlySubsidy && !fac.acceptsSubsidy) return false;
       if (filters.onlyMultiAddress && fac.coLocatedCount < 2) return false;
       if (filters.onlyViolations && fac.violationCount <= 0) return false;
+      if (filters.onlyNoInspections && fac.inspectionCount > 0) return false;
       if (filters.onlyNoWebsite && fac.hasWebsite) return false;
       if (filters.onlySharedPhone && fac.sharedPhoneCount < 2) return false;
       if (filters.onlyAiAssessed && !fac.aiAssessment) return false;

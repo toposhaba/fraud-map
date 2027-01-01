@@ -156,6 +156,7 @@ export interface FilterState {
   onlySubsidy: boolean;
   onlyMultiAddress: boolean;
   onlyViolations: boolean;
+  onlyNoInspections: boolean;
   onlyNoWebsite: boolean;
   onlySharedPhone: boolean;
   onlyAiAssessed: boolean;
