@@ -406,9 +406,9 @@ export function FacilityDossier({
     : '';
 
   return (
-    <section className="w-full lg:w-[500px] xl:w-[560px] flex-shrink-0 border-l border-slate-800 bg-slate-950 flex flex-col h-full overflow-hidden z-20 shadow-2xl">
+    <section className="fixed inset-0 z-40 h-[100dvh] w-full lg:static lg:h-full lg:w-[500px] xl:w-[560px] flex-shrink-0 lg:border-l border-slate-800 bg-slate-950 flex flex-col overflow-hidden lg:z-20 shadow-2xl">
       {/* Sticky Header */}
-      <div className="p-4 border-b border-slate-800 flex items-start justify-between gap-3 bg-slate-900/90">
+      <div className="p-3.5 sm:p-4 border-b border-slate-800 flex items-start justify-between gap-3 bg-slate-900/95 flex-shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
@@ -436,15 +436,16 @@ export function FacilityDossier({
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-2 sm:p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer flex-shrink-0 text-xs font-semibold"
           aria-label="Close dossier"
         >
           <X className="w-4 h-4" />
+          <span className="lg:hidden">Close</span>
         </button>
       </div>
 
       {/* Scrollable Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-5">
+      <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-4 pb-10 sm:pb-6 space-y-5">
         {/* Prominent Capacity & Government Funding KPI Strip */}
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
@@ -793,7 +794,7 @@ export function FacilityDossier({
           </div>
 
           {apiKey ? (
-            <div className={`grid gap-2 ${imageryTab === 'split' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`grid gap-2 ${imageryTab === 'split' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
               {(imageryTab === 'split' || imageryTab === 'satellite') && (
                 <div className="rounded-lg overflow-hidden border border-slate-700 bg-slate-900">
                   <div className="px-2 py-1 text-[10px] font-semibold text-slate-300 bg-slate-900 border-b border-slate-800 flex items-center gap-1">

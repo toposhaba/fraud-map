@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Map as MapIcon, ListFilter } from 'lucide-react';
 import { auth, db, handleFirestoreError, OperationType, signInWithGoogle, signOutUser } from './firebase';
 import {
   DEFAULT_PILLAR_WEIGHTS,
@@ -46,6 +46,7 @@ export default function App() {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showCoverage, setShowCoverage] = useState(false);
+  const [mobileTab, setMobileTab] = useState<'map' | 'list'>('map');
 
   const [weights, setWeights] = useState<PillarWeights>(DEFAULT_PILLAR_WEIGHTS);
   const [filters, setFilters] = useState<FilterState>({
@@ -248,6 +249,8 @@ export default function App() {
   function handleSelectState(stateCode: string) {
     setSelectedId(null);
     setFilters((prev) => ({ ...prev, state: stateCode }));
+    setShowCoverage(false);
+    setMobileTab('map');
   }
 
   function handleExportCsv() {
@@ -279,8 +282,9 @@ export default function App() {
   }
 
   const mainContent = (
-    <main className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+    <main className="flex-1 flex flex-row min-h-0 overflow-hidden relative">
       <FilterSidebar
+        className={mobileTab === 'list' ? 'flex lg:flex' : 'hidden lg:flex'}
         filters={filters}
         weights={weights}
         states={states}
@@ -292,10 +296,13 @@ export default function App() {
         onFiltersChange={setFilters}
         onWeightsChange={setWeights}
         onSelectFacility={(fac) => setSelectedId(fac.id)}
-        onSelectState={handleSelectState}
+        onSelectState={(st) => {
+          setSelectedId(null);
+          setFilters((prev) => ({ ...prev, state: st }));
+        }}
       />
 
-      <div className="flex-1 relative min-h-[380px] h-full">
+      <div className={mobileTab === 'map' ? 'flex-1 relative h-full w-full' : 'hidden lg:block lg:flex-1 relative h-full'}>
         {loading ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-slate-400">
             <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
@@ -329,7 +336,7 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+    <div className="h-[100dvh] w-full flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
       <HeaderBar
         anomalyCount={allAnomalies.length}
         hiddenLegitCount={hiddenLegitCount}
@@ -348,7 +355,7 @@ export default function App() {
       {loadError && (
         <div
           role="alert"
-          className="px-4 py-2 bg-red-950/80 border-b border-red-500/40 text-red-200 text-xs flex items-center justify-between"
+          className="px-4 py-2 bg-red-950/80 border-b border-red-500/40 text-red-200 text-xs flex items-center justify-between flex-shrink-0"
         >
           <span>Data load error: {loadError}</span>
           <button type="button" onClick={fetchCatalog} className="underline font-semibold cursor-pointer">
@@ -364,6 +371,38 @@ export default function App() {
       ) : (
         mainContent
       )}
+
+      {/* Docked Mobile Bottom View Switcher (Map vs Anomalies & Filters) */}
+      <nav
+        aria-label="Mobile view switcher"
+        className="lg:hidden flex-shrink-0 border-t border-slate-800 bg-slate-950/95 backdrop-blur grid grid-cols-2 pb-[env(safe-area-inset-bottom)] z-30"
+      >
+        <button
+          type="button"
+          onClick={() => setMobileTab('map')}
+          className={`flex items-center justify-center gap-2 py-3 text-xs font-semibold transition cursor-pointer ${
+            mobileTab === 'map'
+              ? 'text-sky-400 bg-sky-500/10 border-t-2 border-sky-400'
+              : 'text-slate-400 hover:text-slate-200 border-t-2 border-transparent'
+          }`}
+        >
+          <MapIcon className="w-4 h-4" />
+          <span>Map{filters.state !== 'ALL' ? ` (${filters.state})` : ''}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('list')}
+          className={`flex items-center justify-center gap-2 py-3 text-xs font-semibold transition cursor-pointer ${
+            mobileTab === 'list'
+              ? 'text-sky-400 bg-sky-500/10 border-t-2 border-sky-400'
+              : 'text-slate-400 hover:text-slate-200 border-t-2 border-transparent'
+          }`}
+        >
+          <ListFilter className="w-4 h-4" />
+          <span>Anomalies &amp; Filters ({filteredFacilities.length})</span>
+        </button>
+      </nav>
 
       {showCoverage && (
         <StateCoverageModal

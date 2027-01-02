@@ -119,16 +119,16 @@ Thank you for your assistance.`;
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl max-h-[88vh] rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900">
-          <div className="flex items-center gap-3">
-            <Globe2 className="w-5 h-5 text-sky-400" />
-            <div>
-              <h2 className="text-sm font-bold text-white">
-                50-State + DC Data Matrix &amp; FOIA Public-Records Importer
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full max-w-5xl max-h-[92dvh] rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+        <div className="px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <Globe2 className="w-5 h-5 text-sky-400 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="text-xs sm:text-sm font-bold text-white truncate">
+                50-State + DC Data Matrix &amp; FOIA Importer
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="hidden sm:block text-[11px] text-slate-400">
                 Ordered from easiest &amp; most complete live open-data APIs (Tier 1) to bulk portals &amp; FOIA disclosures
               </p>
             </div>
@@ -136,18 +136,19 @@ Thank you for your assistance.`;
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+            aria-label="Close modal"
+            className="p-2 sm:p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="px-5 pt-3 border-b border-slate-800 flex gap-2">
+        <div className="px-3.5 sm:px-5 pt-2 sm:pt-3 border-b border-slate-800 flex gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setTab('matrix')}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition cursor-pointer ${
+            className={`px-3 py-2 text-xs font-semibold border-b-2 transition whitespace-nowrap cursor-pointer ${
               tab === 'matrix'
                 ? 'border-sky-400 text-sky-300'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -158,19 +159,19 @@ Thank you for your assistance.`;
           <button
             type="button"
             onClick={() => setTab('import')}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-2 text-xs font-semibold border-b-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
               tab === 'import'
                 ? 'border-emerald-400 text-emerald-300'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>Import FOIA Payment / Inspection CSV</span>
+            <span>Import FOIA CSV</span>
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5">
           {tab === 'matrix' ? (
             <div className="space-y-4">
               {foiaState && (
@@ -295,7 +296,7 @@ Thank you for your assistance.`;
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="space-y-1 text-xs">
                   <span className="text-slate-400">Target State</span>
                   <select
@@ -325,8 +326,8 @@ Thank you for your assistance.`;
                 </label>
               </div>
 
-              <div className="space-y-1 text-xs">
-                <div className="flex items-center justify-between">
+              <div className="space-y-1.5 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                   <span className="text-slate-400">CSV Content (max 200 rows per batch)</span>
                   <input
                     type="file"
@@ -337,7 +338,7 @@ Thank you for your assistance.`;
                       setFileName(file.name);
                       file.text().then((txt) => setCsvText(txt));
                     }}
-                    className="text-[11px] text-slate-400"
+                    className="text-[11px] text-slate-400 max-w-full"
                   />
                 </div>
                 <textarea
@@ -348,14 +349,14 @@ Thank you for your assistance.`;
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs text-slate-400">
                   {user ? `Uploading as ${user.email}` : 'Requires Google Sign-In'}
                 </span>
                 <button
                   type="submit"
                   disabled={importing}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
                 >
                   {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                   <span>{importing ? 'Importing...' : 'Match & Update Facilities'}</span>

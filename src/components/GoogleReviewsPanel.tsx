@@ -230,24 +230,24 @@ export function GoogleReviewsPanel({
 
       {/* 1-Click Rule-Out / Flag Controls */}
       <div className="pt-2 border-t border-slate-800 space-y-2">
-        <div className="grid grid-cols-2 gap-2 text-[11px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-[11px]">
           <input
             type="text"
             value={observedRating}
             onChange={(e) => setObservedRating(e.target.value)}
             placeholder="Observed ★ rating (e.g. 4.8)"
-            className="rounded-md bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+            className="rounded-md bg-slate-950 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
           />
           <input
             type="text"
             value={observedCount}
             onChange={(e) => setObservedCount(e.target.value)}
             placeholder="Review count (e.g. 42 or 0)"
-            className="rounded-md bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+            className="rounded-md bg-slate-950 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button
             type="button"
             disabled={savingVerdict}
@@ -258,7 +258,7 @@ export function GoogleReviewsPanel({
                 observedReviewCount: observedCount.trim(),
               })
             }
-            className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer transition"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs sm:text-[11px] font-semibold cursor-pointer transition"
           >
             <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Rule Out (Legit Reviews)</span>
@@ -274,7 +274,7 @@ export function GoogleReviewsPanel({
                 observedReviewCount: observedCount.trim(),
               })
             }
-            className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer transition"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2.5 sm:py-2 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-50 text-white text-xs sm:text-[11px] font-semibold cursor-pointer transition"
           >
             <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Flag (0 Reviews / Mismatch)</span>

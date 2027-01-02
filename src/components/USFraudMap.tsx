@@ -142,31 +142,36 @@ export function USFraudMap({
   );
 
   return (
-    <div className="relative w-full h-full min-h-[420px]">
+    <div className="relative w-full h-full">
       {/* Floating Map Mode & Reset Controls */}
-      <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2">
-        <div className="flex items-center rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 p-1 shadow-lg">
-          <Layers className="w-3.5 h-3.5 text-slate-400 mx-1.5" />
+      <div className="absolute top-2.5 left-2.5 right-2.5 sm:right-auto z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-none">
+        <div className="flex items-center rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 p-0.5 sm:p-1 shadow-lg pointer-events-auto">
+          <Layers className="w-3.5 h-3.5 text-slate-400 mx-1 sm:mx-1.5 hidden sm:block" />
           {(['roadmap', 'hybrid', 'satellite'] as const).map((mode) => (
             <button
               key={mode}
               type="button"
               onClick={() => setMapTypeId(mode)}
-              className={`px-2.5 py-1 rounded text-xs font-medium capitalize transition cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1 rounded text-[11px] sm:text-xs font-medium capitalize transition cursor-pointer ${
                 mapTypeId === mode
                   ? 'bg-sky-600 text-white'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800'
               }`}
             >
-              {mode}
+              {mode === 'roadmap' ? 'Map' : mode === 'satellite' ? 'Sat' : 'Hybrid'}
             </button>
           ))}
         </div>
 
         {showStateOverview ? (
-          <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-amber-500/40 text-xs text-amber-200 shadow-lg">
-            <strong>Anomalies Only:</strong> {anomalyPins.length.toLocaleString()} flagged sites in {statesWithAnomalies.length} states ·{' '}
-            <span className="text-slate-400">{hiddenLegitCount.toLocaleString()} legit/cleared excluded</span>
+          <div className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-amber-500/40 text-[11px] sm:text-xs text-amber-200 shadow-lg pointer-events-auto">
+            <span className="sm:hidden">
+              <strong>{anomalyPins.length.toLocaleString()}</strong> anomalies · Tap any state
+            </span>
+            <span className="hidden sm:inline">
+              <strong>Anomalies Only:</strong> {anomalyPins.length.toLocaleString()} flagged sites in {statesWithAnomalies.length} states ·{' '}
+              <span className="text-slate-400">{hiddenLegitCount.toLocaleString()} legit/cleared excluded</span>
+            </span>
           </div>
         ) : (
           <button
@@ -175,20 +180,20 @@ export function USFraudMap({
               onSelectFacility(null);
               onSelectState('ALL');
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 text-xs font-medium text-slate-200 hover:text-white shadow-lg cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 text-[11px] sm:text-xs font-medium text-slate-200 hover:text-white shadow-lg cursor-pointer pointer-events-auto"
           >
             <Compass className="w-3.5 h-3.5 text-sky-400" />
-            <span>Back to Full US Map</span>
+            <span>{selectedState !== 'ALL' ? `All US (${selectedState})` : 'Full US Map'}</span>
           </button>
         )}
       </div>
 
       {/* Legend (Anomalies Only) */}
-      <div className="absolute bottom-4 left-3 z-20 rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 px-3 py-2 text-[11px] text-slate-200 shadow-lg flex flex-wrap items-center gap-3">
-        <span className="font-semibold text-slate-400">Flagged Anomalies Only:</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600" />Critical (60+)</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500" />High (42–59)</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-yellow-500" />Elevated (24–41)</span>
+      <div className="absolute bottom-3 left-2.5 z-20 rounded-lg bg-slate-950/90 backdrop-blur border border-slate-700 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-[11px] text-slate-200 shadow-lg flex flex-wrap items-center gap-2 sm:gap-3">
+        <span className="font-semibold text-slate-400 hidden sm:inline">Flagged Anomalies Only:</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-600" />Critical<span className="hidden sm:inline"> (60+)</span></span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-orange-500" />High<span className="hidden sm:inline"> (42–59)</span></span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-500" />Elevated<span className="hidden sm:inline"> (24–41)</span></span>
       </div>
 
       <GoogleMap
