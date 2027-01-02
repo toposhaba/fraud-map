@@ -86,6 +86,24 @@ export interface Facility {
   signals: RiskSignal[];
   citations?: CitationLink[];
   aiAssessment?: AiVisualAssessment;
+  federalEnrichment?: {
+    nppesCoLocated?: {
+      npi: string;
+      providerName: string;
+      taxonomy: string;
+      matchReason: string;
+      citationUrl: string;
+    }[];
+    irs990?: {
+      ein: string;
+      name: string;
+      nteeCode: string;
+      taxYear: number;
+      totalRevenue: number;
+      citationUrl: string;
+    } | null;
+    checkedAt: string;
+  };
   sourceName: string;
   sourceUrl: string;
   updatedAt: string;

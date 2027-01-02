@@ -429,6 +429,24 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
             signals.append({"pillar": "crosscheck", "severity": "critical", "label": "Temporarily closed flag on subsidy-eligible center"})
         if ai_escalated_mismatch and accepts_subsidy:
             p6 += 30.0
+
+        fed = fac.get("federalEnrichment") or {}
+        nppes_hits = fed.get("nppesCoLocated") or []
+        irs_match = fed.get("irs990") or None
+        if nppes_hits:
+            p6 += 35.0
+            first_npi = nppes_hits[0]
+            signals.append({
+                "pillar": "crosscheck",
+                "severity": "high",
+                "label": f"CMS NPPES co-location: {len(nppes_hits)} healthcare NPI(s) at {first_npi.get('matchReason','same address')} ({first_npi.get('providerName','')[:45]})",
+            })
+        if irs_match and float(irs_match.get("totalRevenue") or 0) > 0:
+            signals.append({
+                "pillar": "funding",
+                "severity": "info",
+                "label": f"Verified IRS Form 990 (EIN {irs_match.get('ein')}): FY{irs_match.get('taxYear')} revenue ${float(irs_match['totalRevenue']):,.0f}",
+            })
         p6 = min(100.0, p6)
 
         public_inst = bool(
@@ -541,6 +559,12 @@ def score_facilities(facilities: list[dict[str, Any]]) -> list[dict[str, Any]]:
         }
         if fac.get("aiAssessment"):
             clean_record["aiAssessment"] = fac["aiAssessment"]
+        if nppes_hits or irs_match:
+            clean_record["federalEnrichment"] = {
+                "nppesCoLocated": nppes_hits[:5],
+                "irs990": irs_match,
+                "checkedAt": fed.get("checkedAt") or now_iso,
+            }
         scored.append(clean_record)
 
     return scored

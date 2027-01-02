@@ -459,6 +459,14 @@ export function FilterSidebar({
                       0 Reviews Flag
                     </span>
                   )}
+                  {fac.federalEnrichment?.nppesCoLocated && fac.federalEnrichment.nppesCoLocated.length > 0 && (
+                    <span
+                      className="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/50 font-semibold"
+                      title="Federal CMS NPPES healthcare provider registered at same address or phone"
+                    >
+                      CMS NPI Co-Located ({fac.federalEnrichment.nppesCoLocated.length})
+                    </span>
+                  )}
                   {fac.aiAssessment && (
                     <span
                       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-semibold ${

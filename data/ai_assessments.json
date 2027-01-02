@@ -158,5 +158,165 @@
     "reasoning": "Satellite and Street View show a commercial retail shopping plaza parking lot with a commercial leasing sign at the street entrance and no visible fenced outdoor playground at the pin despite 156 licensed slots (Suite 18A). Verify interior suite and rear play area.",
     "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
     "assessedAt": "2026-12-31T19:30:14Z"
+  },
+  "TX-1063088": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Satellite and Street View at 921 Scott Ave show a large fenced dirt/gravel lot with an RV and adjacent downtown commercial brick structures; no visible outdoor playground or daycare signage for a 227-child, $524k/yr subsidized center.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "TX-98410": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Street View at 2305 Yonkers St shows a corner lot with low brick buildings in the distance and no visible daycare signage or playground equipment from the intersection for a 217-child, $424k/yr center.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "TX-163498": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Satellite and Street View at 17770 Imperial Valley Dr show an active construction site with cranes, grading, and porta-potties at the geocoded pin; verify whether the 180-slot ($301k/yr) center operates on an adjacent parcel or relocated.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "TX-243611": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "escalated",
+    "confidence": "high",
+    "reasoning": "Satellite shows corrugated metal commercial/industrial warehouse structures off Highway 36; Street View shows 'THE SHABBY PARLOR' storefront in front of metal warehouses behind chain-link fencing with no visible outdoor playground despite 255 licensed slots and $543,360/yr in verified TX subsidies.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "DE-563562": {
+    "playgroundVisible": "no",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Street View shows a low red-trimmed commercial building set back behind an open lawn and small roadside sign with no visible front playground, paired with 199 licensed slots and 0 recorded state inspections.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "DE-169062": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "escalated",
+    "confidence": "high",
+    "reasoning": "Satellite and Street View at 645 W North St show a small single-story white bungalow next to an open dirt/grading lot along a divided highway \u2014 physical footprint appears far too small for 151 licensed children and has 0 recorded state inspections.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "DE-313880": {
+    "playgroundVisible": "no",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "medium",
+    "reasoning": "Street View shows an active red-brick commercial/institutional building at a city bus stop with institutional signage, though no outdoor playground is visible on satellite for 146 slots and 0 state inspections are on record.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "DE-538637": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "low",
+    "reasoning": "Heavy tree canopy obscures the structure at 680 S Chapel St in Street View; verify church/campus affiliation and why 0 state inspections appear on record for 132 licensed slots.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "MN-HIFLD-0259355418": {
+    "playgroundVisible": "yes",
+    "signageMatches": "yes",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Street View clearly displays 'JACK & JILL' daycare signage on the building facade alongside a fenced green outdoor lawn/play area. Corroborated as an active operating center.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "MN-HIFLD-0004255104": {
+    "playgroundVisible": "no",
+    "signageMatches": "no",
+    "buildingLooksLikeDaycare": "no",
+    "suggestedStatus": "escalated",
+    "confidence": "high",
+    "reasoning": "Satellite shows a flat-roof commercial building on University Ave W surrounded entirely by asphalt parking lots; Street View shows a blank beige cinderblock wall with glass-block windows, no daycare signage, and no visible outdoor playground despite 153 licensed slots.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "MN-HIFLD-1222316248": {
+    "playgroundVisible": "yes",
+    "signageMatches": "yes",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Satellite clearly shows a dedicated fenced outdoor playground courtyard with play structures; Street View displays purpose-built 'New Horizon Academy' childcare campus architecture and signage. Corroborated legitimate.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "CA-073405620": {
+    "playgroundVisible": "no",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "low",
+    "reasoning": "Geocoded pin falls on a divided arterial road next to a commercial retail/office parking lot; no obvious outdoor playground visible on satellite for Suite C (99 licensed slots).",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "CA-304371699": {
+    "playgroundVisible": "yes",
+    "signageMatches": "yes",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Satellite shows an established multi-building school campus with solar panels, fenced green turf play yard, and dedicated drop-off lane. Corroborated legitimate school preschool.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "CT-DCCC70689": {
+    "playgroundVisible": "unknown",
+    "signageMatches": "unknown",
+    "buildingLooksLikeDaycare": "unknown",
+    "suggestedStatus": "needs_field_check",
+    "confidence": "low",
+    "reasoning": "Geocoded coordinates land on a wooded roadside shoulder along Shaker Rd; verify exact parcel coordinates in Street View.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "MA-P-169338": {
+    "playgroundVisible": "yes",
+    "signageMatches": "yes",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Satellite shows a dedicated single-story childcare facility with multiple fenced outdoor playgrounds and play equipment behind the building plus a large parking lot. Corroborated legitimate operating center.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
+  },
+  "IL-CHI-3-JellyBean74t": {
+    "playgroundVisible": "unknown",
+    "signageMatches": "yes",
+    "buildingLooksLikeDaycare": "yes",
+    "suggestedStatus": "cleared",
+    "confidence": "high",
+    "reasoning": "Street View clearly displays bold 'JELLYBEAN LEARNING CENTER' storefront signage and colorful children's window graphics on S Cottage Grove Ave. Corroborated legitimate operating daycare.",
+    "assessedBy": "AI Multimodal Vision (Satellite + Google Street View)",
+    "assessedAt": "2027-01-02T04:24:07Z"
   }
 }

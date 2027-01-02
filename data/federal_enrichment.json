@@ -1,0 +1,644 @@
+{
+  "TX-1425605": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1356903": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-761128": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-97587": {
+    "nppesCoLocated": [
+      {
+        "npi": "1790949964",
+        "providerName": "AMARILLO COUNSELING ASSOCIATES @ WESLEY COMMUNITY CENTER",
+        "taxonomy": "Counselor, Professional",
+        "matchReason": "Same Street Address",
+        "citationUrl": "https://npiregistry.cms.hhs.gov/provider-view/1790949964"
+      },
+      {
+        "npi": "1518002047",
+        "providerName": "BELINDA TAYLOR",
+        "taxonomy": "Counselor, Professional",
+        "matchReason": "Same Street Address",
+        "citationUrl": "https://npiregistry.cms.hhs.gov/provider-view/1518002047"
+      }
+    ],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1063088": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-98410": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-163498": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-243611": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1236485": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-101244": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1120233": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1343228": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-896108": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-149397": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-936388": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1144448": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1192061": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "VA-HIFLD-1222359360": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "VA-HIFLD-0608122701": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "KS-HIFLD-0591367002": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-267135": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1368959": {
+    "nppesCoLocated": [
+      {
+        "npi": "1073832291",
+        "providerName": "EAGLE DENTAL P.C.",
+        "taxonomy": "Dentist, General Practice",
+        "matchReason": "Same Street Address",
+        "citationUrl": "https://npiregistry.cms.hhs.gov/provider-view/1073832291"
+      }
+    ],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1348078": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1310272": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1123835": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-914490": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1115609": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1286335": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-258512": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-162117": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1111150": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-309234": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-356480": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-157009": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "MI-HIFLD-1222256953": {
+    "nppesCoLocated": [
+      {
+        "npi": "1003401860",
+        "providerName": "COLE ANUSBIGIAN",
+        "taxonomy": "Chiropractor",
+        "matchReason": "Same Street Address",
+        "citationUrl": "https://npiregistry.cms.hhs.gov/provider-view/1003401860"
+      }
+    ],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "MI-HIFLD-1222342168": {
+    "nppesCoLocated": [
+      {
+        "npi": "1003401860",
+        "providerName": "COLE ANUSBIGIAN",
+        "taxonomy": "Chiropractor",
+        "matchReason": "Same Street Address",
+        "citationUrl": "https://npiregistry.cms.hhs.gov/provider-view/1003401860"
+      }
+    ],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1297569": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "KS-HIFLD-0315266211": {
+    "nppesCoLocated": [
+      {
+        "npi": "1649670944",
+        "providerName": "WENDY ANDERSON",
+        "taxonomy": "Social Worker, Clinical",
+        "matchReason": "Same Street Address",
+        "citationUrl": "https://npiregistry.cms.hhs.gov/provider-view/1649670944"
+      }
+    ],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "KS-HIFLD-0329766211": {
+    "nppesCoLocated": [
+      {
+        "npi": "1649670944",
+        "providerName": "WENDY ANDERSON",
+        "taxonomy": "Social Worker, Clinical",
+        "matchReason": "Same Street Address",
+        "citationUrl": "https://npiregistry.cms.hhs.gov/provider-view/1649670944"
+      }
+    ],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-1325698": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TX-279664": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TN-HIFLD-0346137043": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TN-HIFLD-0346037043": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TN-HIFLD-0212638125": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "TN-HIFLD-1222325168": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "WI-HIFLD-0415753405": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "WI-HIFLD-0035153186": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "WI-HIFLD-1222360320": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "WI-HIFLD-0085753186": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "WI-HIFLD-1222313065": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": {
+      "ein": "390806262",
+      "name": "St Joseph Academy Inc",
+      "nteeCode": "P33Z",
+      "taxYear": 2024,
+      "totalRevenue": 6526936.0,
+      "citationUrl": "https://projects.propublica.org/nonprofits/organizations/390806262"
+    }
+  },
+  "WI-HIFLD-1222322447": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "AR-HIFLD-0060172223": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "AR-HIFLD-0060272223": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "MS-HIFLD-1222288374": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "MS-HIFLD-1222344619": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "MS-HIFLD-1222283404": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "MS-HIFLD-1222309610": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "MS-HIFLD-1222288377": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "OR-HIFLD-1222352794": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "OR-HIFLD-1222352795": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z",
+    "irs990": null
+  },
+  "OK-HIFLD-1222294378": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OK-HIFLD-1222352084": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OK-HIFLD-1222351864": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OK-HIFLD-1222296407": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OK-HIFLD-0334373003": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OK-HIFLD-1222352296": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OK-HIFLD-1222350762": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OK-HIFLD-0103674701": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "NH-HIFLD-1222299962": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "NH-HIFLD-1222345372": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-164607": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-1304056": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-370040": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-345822": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-271865": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-915587": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-563562": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-169062": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-313880": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-538637": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-28134": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "MS-HIFLD-1222283406": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-1340128": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-893728": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-309681": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-256940": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-1118092": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-301814": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-356252": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-1277385": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-1326690": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "RI-HIFLD-1222280266": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "IL-CHI-3-JellyBean74t": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-902228": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-275950": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-1130909": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "NJ-07NCC0001-1": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "NJ-170400240-24": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "VA-HIFLD-1222359760": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "VA-HIFLD-0273622124": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "VA-HIFLD-1222359398": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "VA-HIFLD-0488223462": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TN-HIFLD-0307038134": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TN-HIFLD-1222289454": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "AR-HIFLD-1222305656": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "AR-HIFLD-0077172501": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "AR-HIFLD-0045472116": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "AR-HIFLD-1222318031": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "AR-HIFLD-1222310149": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "AR-HIFLD-0204572501": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "MS-HIFLD-1222297953": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "MS-HIFLD-1222299606": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OR-HIFLD-0091997761": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "OR-HIFLD-1222352590": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "UT-HIFLD-1222358737": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "UT-HIFLD-1222358738": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "NE-HIFLD-1222301210": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "NE-HIFLD-1222301147": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-321933": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-293203": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-29559": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-479514": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "DE-250487": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "IL-CHI-28-RebeccaCrown": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-1140146": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "TX-248703": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "WA-1234176": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "WA-1130187": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "WA-606927": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  },
+  "VA-HIFLD-1222359348": {
+    "nppesCoLocated": [],
+    "checkedAt": "2027-01-02T04:23:05Z"
+  }
+}

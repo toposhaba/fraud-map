@@ -547,6 +547,56 @@ export function FacilityDossier({
             </button>
           </div>
 
+          {!fedResult && facility.federalEnrichment && (
+            <div className="space-y-2 pt-2 border-t border-slate-800 text-[11px]">
+              {facility.federalEnrichment.nppesCoLocated && facility.federalEnrichment.nppesCoLocated.length > 0 && (
+                <div className="rounded-lg bg-purple-950/35 border border-purple-500/40 p-2.5 space-y-1">
+                  <div className="text-purple-200 font-bold flex items-center gap-1.5">
+                    <Stethoscope className="w-3.5 h-3.5 text-purple-400" />
+                    <span>Pre-Verified CMS NPPES Healthcare Co-Location ({facility.federalEnrichment.nppesCoLocated.length})</span>
+                  </div>
+                  {facility.federalEnrichment.nppesCoLocated.map((p) => (
+                    <div key={p.npi} className="flex items-center justify-between gap-2 text-slate-200">
+                      <span className="truncate">
+                        {p.providerName} · <span className="text-purple-300">{p.taxonomy}</span> ({p.matchReason})
+                      </span>
+                      <a
+                        href={p.citationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sky-400 hover:underline font-mono flex-shrink-0"
+                      >
+                        NPI {p.npi}
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {facility.federalEnrichment.irs990 && (
+                <div className="rounded-lg bg-emerald-950/30 border border-emerald-500/35 p-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-emerald-200 truncate">
+                      IRS 990 Verified: {facility.federalEnrichment.irs990.name} (EIN {facility.federalEnrichment.irs990.ein})
+                    </div>
+                    {facility.federalEnrichment.irs990.totalRevenue > 0 && (
+                      <div className="text-emerald-300">
+                        FY{facility.federalEnrichment.irs990.taxYear} Revenue: ${Math.round(facility.federalEnrichment.irs990.totalRevenue).toLocaleString()}
+                      </div>
+                    )}
+                  </div>
+                  <a
+                    href={facility.federalEnrichment.irs990.citationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-400 hover:underline flex-shrink-0"
+                  >
+                    View 990 →
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
           {fedResult && (
             <div className="space-y-2.5 pt-2 border-t border-slate-800 text-[11px]">
               {/* 1. IRS Form 990 */}

@@ -516,15 +516,15 @@ def ingest_colorado(limit: int = 55) -> list[dict[str, Any]]:
     cccap_paid: dict[str, float] = {}
     try:
         pay_url = "https://data.colorado.gov/resource/4r7n-43gt.json?" + urllib.parse.urlencode({
-            "$select": "provider_id,max(cccap_amount_paid_d1) as max_paid",
-            "$where": "cccap_amount_paid_d1 IS NOT NULL AND cccap_amount_paid_d1 > 0",
-            "$group": "provider_id",
+            "$select": "provider_id,cccap_amount_paid_d1",
+            "$where": "cccap_amount_paid_d1 > 0",
+            "$order": "report_date DESC, cccap_amount_paid_d1 DESC",
             "$limit": 5000,
         })
-        for p in fetch_json(pay_url):
+        for p in fetch_json(pay_url, timeout=20):
             pid = str(p.get("provider_id") or "").strip()
-            amt = safe_float(p.get("max_paid")) or 0.0
-            if pid and amt > 0:
+            amt = safe_float(p.get("cccap_amount_paid_d1")) or 0.0
+            if pid and amt > cccap_paid.get(pid, 0.0):
                 cccap_paid[pid] = amt
     except Exception as exc:
         print(f"  [CO] Warning fetching CCCAP amounts: {exc}")
@@ -911,8 +911,8 @@ def ingest_california(limit: int = 55) -> list[dict[str, Any]]:
 
 
 def ingest_connecticut(limit: int = 50) -> list[dict[str, Any]]:
-    """CT OEC Licensed Child Care Centers joined with Official Investigations & Violations."""
-    print("[CT] Fetching Connecticut OEC Centers + Investigations + Violations...")
+    """CT OEC Licensed Child Care Centers joined with Official Inspections (6rnk-h6iy) & Investigations (tett-bw6q)."""
+    print("[CT] Fetching Connecticut OEC Centers + Inspections + Investigations...")
     invs_by_lic: dict[str, list[dict[str, Any]]] = defaultdict(list)
     try:
         inv_url = "https://data.ct.gov/resource/tett-bw6q.json?" + urllib.parse.urlencode({
@@ -926,12 +926,34 @@ def ingest_connecticut(limit: int = 50) -> list[dict[str, Any]]:
     except Exception as exc:
         print(f"  [CT] Warning fetching investigations: {exc}")
 
+    insp_by_lic: dict[str, tuple[int, str]] = {}
+    try:
+        insp_url = "https://data.ct.gov/resource/6rnk-h6iy.json?" + urllib.parse.urlencode({
+            "$select": "licensenumber,count(*) as cnt,max(visitdate) as last_visit",
+            "$where": "licensenumber like 'DCCC%'",
+            "$group": "licensenumber",
+            "$limit": 5000,
+        })
+        for row in fetch_json(insp_url):
+            lic = str(row.get("licensenumber") or "").strip()
+            if lic:
+                insp_by_lic[lic] = (safe_int(row.get("cnt")), str(row.get("last_visit") or "")[:10])
+    except Exception as exc:
+        print(f"  [CT] Warning fetching inspections: {exc}")
+
     url = "https://data.ct.gov/resource/h8mr-dn95.json?" + urllib.parse.urlencode({
-        "$limit": 500,
+        "$limit": 600,
         "$where": "status='ACTIVE' AND licensetype='Child Care Center'",
     })
     rows = fetch_json(url)
-    rows.sort(key=lambda r: len(invs_by_lic.get(str(r.get("licensenumber") or "").strip(), [])), reverse=True)
+    # Prioritize confirmed 0-inspection centers first, then centers with OEC investigations
+    rows.sort(
+        key=lambda r: (
+            1 if insp_by_lic.get(str(r.get("licensenumber") or "").strip(), (0, ""))[0] == 0 else 0,
+            len(invs_by_lic.get(str(r.get("licensenumber") or "").strip(), [])),
+        ),
+        reverse=True,
+    )
     candidates = rows[: limit + 15]
     batch_in = [
         (
@@ -955,6 +977,7 @@ def ingest_connecticut(limit: int = 50) -> list[dict[str, Any]]:
             continue
         lat, lng = geocoded[lic]
         invs = invs_by_lic.get(lic, [])
+        insp_cnt, last_visit = insp_by_lic.get(lic, (0, ""))
         v_texts = [
             f"Investigation ({i.get('howreceived', 'Report')}): {i.get('resolutiondescription', 'Logged')}"
             for i in invs[:6]
@@ -988,20 +1011,20 @@ def ingest_connecticut(limit: int = 50) -> list[dict[str, Any]]:
             "phone": (r.get("phone") or "").strip(),
             "website": (r.get("website") or "").strip(),
             "capacity": cap,
-            "capacityBreakdown": f"{len(invs)} OEC investigations logged",
+            "capacityBreakdown": f"{insp_cnt} OEC inspections · {len(invs)} investigations",
             "acceptsSubsidy": True,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": ["CT Care 4 Kids (CCDF Subsidy)"],
-            "lastInspectionDate": str(invs[0].get("dateopened") or "")[:10] if invs else "",
-            "inspectionCount": len(invs) if invs else None,
+            "lastInspectionDate": last_visit or (str(invs[0].get("dateopened") or "")[:10] if invs else ""),
+            "inspectionCount": insp_cnt,
             "violationCount": len(invs),
             "severeViolationCount": severe,
             "violationTexts": v_texts,
             "coverageTier": "tier1_full",
-            "sourceName": "CT Office of Early Childhood (Licensing + Investigations)",
-            "sourceUrl": f"https://data.ct.gov/resource/tett-bw6q.json?licensenumber={urllib.parse.quote(lic)}",
+            "sourceName": "CT Office of Early Childhood (Licensing + Inspections + Investigations)",
+            "sourceUrl": f"https://data.ct.gov/resource/6rnk-h6iy.json?licensenumber={urllib.parse.quote(lic)}",
         })
-    print(f"  [CT] Ingested {len(out)} geocoded OEC centers ({sum(1 for x in out if x['violationCount'] > 0)} with investigations)")
+    print(f"  [CT] Ingested {len(out)} geocoded OEC centers ({sum(1 for x in out if x['inspectionCount'] == 0)} with 0 inspections)")
     return out
 
 
@@ -1209,10 +1232,135 @@ def ingest_illinois_chicago(limit: int = 45) -> list[dict[str, Any]]:
     return out
 
 
+def ingest_virginia(limit: int = 50) -> list[dict[str, Any]]:
+    """VA Dec 2026 Official Licensed Child Care Centers Participating in Subsidy + CACFP (pre-geocoded WGS84)."""
+    print("[VA] Fetching Virginia Dec 2026 Subsidy & CACFP Licensed Child Care Centers...")
+    url = (
+        "https://services3.arcgis.com/PJoVv2u1K1SOrkmR/arcgis/rest/services/"
+        "VA_Licensed_Child_Care_Centers_Participating_in_Subsidy_Dec_2026/FeatureServer/0/query?"
+        + urllib.parse.urlencode({
+            "where": "1=1",
+            "outFields": "*",
+            "orderByFields": "Licensed_Capacity DESC",
+            "resultRecordCount": 250,
+            "outSR": "4326",
+            "f": "json",
+        })
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    feats = data.get("features") or []
+
+    # Prioritize multi-program (Subsidy + CACFP + Head Start) and largest capacity
+    feats.sort(
+        key=lambda f: (
+            1 if (f.get("attributes") or {}).get("Child___Adult_Care_Food_Program") == "Y" else 0,
+            safe_int((f.get("attributes") or {}).get("Licensed_Capacity")),
+        ),
+        reverse=True,
+    )
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for f in feats:
+        if len(out) >= limit:
+            break
+        a = f.get("attributes") or {}
+        g = f.get("geometry") or {}
+        lat = safe_float(g.get("y"))
+        lng = safe_float(g.get("x"))
+        if lat is None or lng is None:
+            continue
+        oid = str(a.get("ObjectId") or len(out))
+        name = (a.get("Business_Name") or "Unnamed Center").strip()
+        addr = (a.get("Address") or "").strip()
+        dk = f"{name.upper()}|{addr.upper()}"
+        if dk in seen:
+            continue
+        seen.add(dk)
+
+        programs = ["VA Child Care Subsidy Program (CCDF)"]
+        if a.get("Child___Adult_Care_Food_Program") == "Y":
+            programs.append("USDA CACFP Food Program")
+        if a.get("Head_Start") == "Y":
+            programs.append("Federal Head Start")
+
+        out.append({
+            "id": f"VA-2026-{oid}",
+            "name": name,
+            "legalName": "",
+            "licenseNumber": f"VA-DEC26-{oid}",
+            "facilityType": (a.get("License_Type") or a.get("Provider_Type") or "Child Day Center").strip(),
+            "licenseStatus": "Active (Subsidy Participating)",
+            "address": addr,
+            "city": (a.get("City") or "").strip(),
+            "county": (a.get("County") or "").strip(),
+            "state": "VA",
+            "zipCode": str(a.get("Zip") or "").strip()[:5],
+            "lat": lat,
+            "lng": lng,
+            "phone": "",
+            "website": "",
+            "capacity": safe_int(a.get("Licensed_Capacity")),
+            "capacityBreakdown": (a.get("Provider_Type") or "").strip(),
+            "acceptsSubsidy": True,
+            "estimatedAnnualFunding": 0.0,
+            "fundingPrograms": programs,
+            "lastInspectionDate": "",
+            "inspectionCount": None,
+            "violationCount": 0,
+            "severeViolationCount": 0,
+            "violationTexts": [],
+            "coverageTier": "tier1_full",
+            "sourceName": "Virginia VDOE Dec 2026 Subsidy & CACFP Registry",
+            "sourceUrl": "https://childcare.virginia.gov/families/finding-child-care",
+        })
+    print(f"  [VA] Ingested {len(out)} Dec 2026 subsidy-participating centers ({sum(1 for x in out if len(x['fundingPrograms']) >= 2)} with CACFP/Head Start)")
+    return out
+
+
+def _load_mn_mdh_enrollment() -> dict[str, tuple[str, str]]:
+    """Download MN 2025-26 MDH Childcare Immunization/Enrollment Excel -> {(norm_name, norm_city): (dhs_license, enrollment_str)}."""
+    import io
+    import zipfile
+    import xml.etree.ElementTree as ET
+
+    lookup: dict[str, tuple[str, str]] = {}
+    try:
+        req = urllib.request.Request(
+            "https://www.health.state.mn.us/people/immunize/stats/childcare/center2526.xlsx",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read()
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            ss: list[str] = []
+            if "xl/sharedStrings.xml" in z.namelist():
+                root = ET.fromstring(z.read("xl/sharedStrings.xml"))
+                for si in root.findall(".//{http://schemas.openxmlformats.org/spreadsheetml/2006/main}si"):
+                    ss.append("".join(t.text or "" for t in si.findall(".//{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t")))
+            s2 = ET.fromstring(z.read("xl/worksheets/sheet2.xml"))
+            ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+            for row in s2.findall(f".//{ns}row")[3:]:
+                vals: list[str] = []
+                for c in row.findall(f"{ns}c")[:4]:
+                    t = c.attrib.get("t")
+                    v = c.find(f"{ns}v")
+                    vals.append((ss[int(v.text)] if t == "s" else v.text) if (v is not None and v.text is not None) else "")
+                if len(vals) >= 4 and vals[0].isdigit():
+                    nk = re.sub(r"[^A-Z0-9]", "", f"{vals[1]}{vals[2]}".upper())
+                    if len(nk) >= 6:
+                        lookup[nk] = (vals[0], vals[3])
+        print(f"  [MN] Loaded {len(lookup)} 2025-26 MDH childcare enrollment records")
+    except Exception as exc:
+        print(f"  [MN] Warning loading MDH enrollment Excel: {exc}")
+    return lookup
+
+
 HIFLD_QUERY_URL = "https://services6.arcgis.com/BAJNi3EgCdtQ1BCG/arcgis/rest/services/Child_Care_Centers/FeatureServer/0/query"
 
 
-def _fetch_hifld_state(st: str, limit: int) -> list[dict[str, Any]]:
+def _fetch_hifld_state(st: str, limit: int, mn_mdh: dict[str, tuple[str, str]] | None = None) -> list[dict[str, Any]]:
     """Fetch top real licensed centers for one state from official U.S. DHS / HIFLD ArcGIS layer."""
     params = urllib.parse.urlencode({
         "where": f"STATE='{st}' AND STATUS='OPEN'",
@@ -1287,11 +1435,24 @@ def _fetch_hifld_state(st: str, limit: int) -> list[dict[str, Any]]:
         if src and not src.startswith("http"):
             src = f"https://{src}" if "." in src else ""
 
+        cap_breakdown = ""
+        v_texts: list[str] = []
+        lic_num = raw_id
+        if st == "MN" and mn_mdh:
+            nk = re.sub(r"[^A-Z0-9]", "", f"{a.get('NAME','')}{a.get('CITY','')}".upper())
+            if nk in mn_mdh:
+                dhs_lic, enr = mn_mdh[nk]
+                lic_num = dhs_lic
+                src = f"https://licensinglookup.dhs.state.mn.us/Details.aspx?l={dhs_lic}"
+                cap_breakdown = f"2025-26 MDH reported enrollment (24mo+): {enr}"
+                if pop >= 40 and ("< 10" in enr or "did not" in enr.lower() or enr.strip() in {"*", "0"}):
+                    v_texts.append(f"MN MDH 2025-26 low/unreported enrollment ({enr}) vs {pop} licensed slots — verify active attendance")
+
         out.append({
             "id": f"{st}-HIFLD-{re.sub(r'[^A-Za-z0-9_-]', '', raw_id)}",
             "name": (a.get("NAME") or "Unnamed Center").strip().title(),
             "legalName": "",
-            "licenseNumber": raw_id,
+            "licenseNumber": lic_num,
             "facilityType": (a.get("ST_SUBTYPE") or a.get("TYPE") or "Child Care Center").strip().title(),
             "licenseStatus": "Open / Licensed",
             "address": (a.get("ADDRESS") or "").strip().title(),
@@ -1304,7 +1465,7 @@ def _fetch_hifld_state(st: str, limit: int) -> list[dict[str, Any]]:
             "phone": phone,
             "website": website,
             "capacity": pop,
-            "capacityBreakdown": "",
+            "capacityBreakdown": cap_breakdown,
             "acceptsSubsidy": True if pop >= 40 else False,
             "estimatedAnnualFunding": 0.0,
             "fundingPrograms": [f"{st} Licensed Registry (CCDF/Subsidy Eligible Check Required)"] if pop >= 40 else [],
@@ -1312,9 +1473,9 @@ def _fetch_hifld_state(st: str, limit: int) -> list[dict[str, Any]]:
             "inspectionCount": None,
             "violationCount": 0,
             "severeViolationCount": 0,
-            "violationTexts": [],
+            "violationTexts": v_texts,
             "coverageTier": "tier2_licensing",
-            "sourceName": f"U.S. DHS HIFLD / {st} State Licensing Registry",
+            "sourceName": f"MN DHS + 2025-26 MDH Enrollment" if (st == "MN" and cap_breakdown) else f"U.S. DHS HIFLD / {st} State Licensing Registry",
             "sourceUrl": src or "https://hifld-geoplatform.opendata.arcgis.com/",
         })
     return out
@@ -1325,12 +1486,13 @@ def ingest_hifld_nationwide(exclude_states: set[str], per_state: int = 20, mn_li
     from concurrent.futures import ThreadPoolExecutor, as_completed
     from state_registry import STATE_REGISTRY
 
+    mn_mdh = _load_mn_mdh_enrollment() if "MN" not in exclude_states else None
     target_states = [s["state"] for s in STATE_REGISTRY if s["state"] not in exclude_states]
     print(f"[HIFLD] Fetching nationwide licensed centers across {len(target_states)} remaining US states + DC...")
     out: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=8) as pool:
         futs = {
-            pool.submit(_fetch_hifld_state, st, mn_limit if st == "MN" else per_state): st
+            pool.submit(_fetch_hifld_state, st, mn_limit if st == "MN" else per_state, mn_mdh if st == "MN" else None): st
             for st in target_states
         }
         for fut in as_completed(futs):
@@ -1361,6 +1523,15 @@ def main() -> None:
         except Exception as exc:
             print(f"[AI] Warning loading saved AI assessments: {exc}")
 
+    fed_path = out_dir / "federal_enrichment.json"
+    saved_fed: dict[str, Any] = {}
+    if fed_path.exists():
+        try:
+            saved_fed = json.loads(fed_path.read_text(encoding="utf-8"))
+            print(f"[FED] Loaded {len(saved_fed)} pre-checked federal CMS NPPES / IRS 990 enrichments")
+        except Exception as exc:
+            print(f"[FED] Warning loading federal enrichments: {exc}")
+
     all_raw: list[dict[str, Any]] = []
     tier1_ingestors = (
         ("MA", ingest_massachusetts, args.per_state),
@@ -1376,6 +1547,7 @@ def main() -> None:
         ("NJ", ingest_new_jersey, min(args.per_state, 50)),
         ("MD", ingest_maryland_pg, 30),
         ("IL", ingest_illinois_chicago, 40),
+        ("VA", ingest_virginia, min(args.per_state, 50)),
     )
     covered_tier1: set[str] = set()
     for st, fn, lim in tier1_ingestors:
@@ -1390,7 +1562,7 @@ def main() -> None:
     # Fill ALL remaining US states + DC via official U.S. DHS HIFLD Licensed Child Care Centers!
     all_raw.extend(ingest_hifld_nationwide(exclude_states=covered_tier1, per_state=args.hifld_per_state, mn_limit=45))
 
-    # Deduplicate by facility ID and merge preserved AI visual assessments
+    # Deduplicate by facility ID and merge preserved AI visual assessments + federal enrichment
     deduped: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     for r in all_raw:
@@ -1400,6 +1572,8 @@ def main() -> None:
         seen_ids.add(fid)
         if fid in saved_ai:
             r["aiAssessment"] = saved_ai[fid]
+        if fid in saved_fed:
+            r["federalEnrichment"] = saved_fed[fid]
         deduped.append(r)
 
     print(f"\nScoring {len(deduped)} nationwide facilities across 6 pillars...")
@@ -1417,7 +1591,8 @@ def main() -> None:
         tiers[x["riskTier"]] += 1
         states_seen[x["state"]] += 1
     ai_kept = sum(1 for x in scored if x.get("aiAssessment"))
-    print(f"Done! Wrote {len(scored)} facilities across {len(states_seen)}/51 US jurisdictions ({ai_kept} with AI visual assessments)")
+    fed_kept = sum(1 for x in scored if x.get("federalEnrichment"))
+    print(f"Done! Wrote {len(scored)} facilities across {len(states_seen)}/51 US jurisdictions ({ai_kept} AI visual, {fed_kept} pre-enriched federal)")
     print(f"Risk tier distribution: {dict(tiers)}")
     print("Top 12 highest-scoring audit leads:")
     for top in scored[:12]:
